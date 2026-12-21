@@ -67,6 +67,10 @@ The Worker never signs or holds anything. A transaction signature can unlock one
 
 Publishing, unlisting and key recovery are ed25519 message signatures checked with WebCrypto (`verifySol` in `src/util.js`). Each message carries a timestamp that must be less than 10 minutes old; the publish message also carries the SHA-256 of the content, so a signature cannot be reused for different content.
 
+## Holder access
+
+`src/holder.js` reads the DAVRO token balance of a wallet with `getTokenAccountsByOwner` (filtered by the mint in `env.CA`) and sums every token account. A signed `DAVRO holder` message opens a 24 hour session (`hs:<token>`); every request that carries the session reads the balance again once the 10 minute cache (`hb:<wallet>`) expires. Holders get their own Workshop quota and higher audit limits, and their market listings are flagged and sorted first.
+
 ## KV keys
 
 | Key | Value |
@@ -80,13 +84,16 @@ Publishing, unlisting and key recovery are ed25519 message signatures checked wi
 | `own:<wallet>:<slug>` | key of a wallet for a listing |
 | `tx:<signature>` | slug a payment was used for |
 | `rl:<route>:<ip>:<minute>` | rate limit counter (expires) |
+| `hs:<token>` | holder session, wallet address (24 h) |
+| `hb:<wallet>` | cached token balance (10 min) |
+| `n:hbuild:<wallet>:<day>` | holder Workshop builds of the day |
 
 ## Limits
 
 | Route | Limit |
 | --- | --- |
 | `/mcp` | 120 requests per minute per IP |
-| `/api/audit` | 8 per minute per IP |
-| `/api/build` | 4 per minute per IP, 200 per day overall |
+| `/api/audit` | 8 per minute per IP, 30 for holders |
+| `/api/build` | 4 per minute per IP, 200 per day overall; holders 10 per minute, 40 per day each |
 | `/api/market/publish` | 1 per minute per IP |
 | `/api/market/buy` | 30 per minute per IP |
