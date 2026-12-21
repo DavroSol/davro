@@ -1,0 +1,20 @@
+{
+  "name": "davro",
+  "version": "1.0.0",
+  "description": "Expert agents for Claude Code, Cursor, Codex and VS Code, a hosted MCP server and a Solana marketplace for skills.",
+  "license": "MIT",
+  "homepage": "https://davro.xyz",
+  "repository": { "type": "git", "url": "https://github.com/DavroSol/davro.git" },
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "test": "node --test test/unit.test.js test/worker.test.js",
+    "test:unit": "node --test test/unit.test.js",
+    "check": "wrangler deploy --dry-run --outdir dist",
+    "smoke": "node scripts/smoke.mjs"
+  },
+  "devDependencies": { "wrangler": "^4.40.0" }
+}
