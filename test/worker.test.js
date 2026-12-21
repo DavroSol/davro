@@ -100,6 +100,16 @@ test("ops route is locked without the key", async () => {
   assert.equal((await get("/api/ops/checktx?sig=x")).status, 403);
 });
 
+test("holder access stays closed until the token contract is set", async () => {
+  const c = await (await get("/api/holder/config")).json();
+  assert.equal(c.live, false);
+  assert.equal(c.min, 1_000_000);
+  assert.equal(c.limits.holder.buildPerDay, 40);
+  assert.equal((await post("/api/holder/verify", { wallet: "x", sig: "x", ts: Date.now() })).status, 409);
+  const s = await (await fetch(base + "/api/holder/session", { headers: { "x-davro-holder": "a".repeat(40) } })).json();
+  assert.equal(s.holder, false);
+});
+
 test("site and llms.txt are served", async () => {
   const html = await (await get("/")).text();
   assert.match(html, /<title>DAVRO/);

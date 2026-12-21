@@ -14,6 +14,7 @@ import { extractHtml } from "../src/build.js";
 import { normUrl } from "../src/audit.js";
 import { publishMsg, unlistMsg, licenseMsg, CATS } from "../src/market.js";
 import { checkTransfer } from "../src/sol.js";
+import { holderMsg, sumBalance, isHolder, mintOf, minOf } from "../src/holder.js";
 
 const keypair = () => {
   const { publicKey, privateKey } = crypto.generateKeyPairSync("ed25519");
@@ -174,4 +175,32 @@ test("checkTransfer refuses short, failed, old, misdirected and missing payments
   const pending = await withRpc(null, () => checkTransfer({}, "s", BUYER, SELLER, 1));
   assert.equal(pending.ok, false);
   assert.equal(pending.pending, true);
+});
+
+// holder access
+const MINT = "So11111111111111111111111111111111111111112";
+const memKV = () => { const m = new Map(); return { get: async (k) => (m.has(k) ? m.get(k) : null), put: async (k, v) => { m.set(k, v); }, m }; };
+const accounts = (...amounts) => ({ value: amounts.map((a) => ({ account: { data: { parsed: { info: { tokenAmount: { amount: String(a), decimals: 6 } } } } } })) });
+
+test("holder message and config", () => {
+  assert.equal(holderMsg(BUYER, "1"), `DAVRO holder\nwallet: ${BUYER}\nts: 1`);
+  assert.equal(mintOf({ CA: "" }), "");
+  assert.equal(mintOf({ CA: "not-a-mint" }), "");
+  assert.equal(mintOf({ CA: MINT }), MINT);
+  assert.equal(minOf({}), 1_000_000);
+  assert.equal(minOf({ HOLD_MIN: "250000" }), 250_000);
+});
+test("sumBalance adds every token account of the mint", () => {
+  assert.equal(sumBalance(accounts(1_500_000_000_000, 500_000_000_000)), 2_000_000);
+  assert.equal(sumBalance({ value: [] }), 0);
+  assert.equal(sumBalance(null), 0);
+});
+test("isHolder reads the balance on chain and compares it to the minimum", async () => {
+  const env = { CA: MINT, HOLD_MIN: "1000000" };
+  assert.equal(await withRpc(accounts(1_000_000_000_000), () => isHolder({ ...env, DB: memKV() }, BUYER)), true);
+  assert.equal(await withRpc(accounts(999_999_000_000), () => isHolder({ ...env, DB: memKV() }, BUYER)), false);
+  assert.equal(await isHolder({ CA: "", DB: memKV() }, BUYER), false);
+  const db = memKV();
+  await withRpc(accounts(2_000_000_000_000), () => isHolder({ ...env, DB: db }, BUYER));
+  assert.equal(db.m.get("hb:" + BUYER), "2000000", "balance is cached");
 });
