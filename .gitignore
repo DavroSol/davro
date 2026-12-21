@@ -1,0 +1,8 @@
+node_modules/
+.wrangler/
+dist/
+.secrets/
+.dev.vars
+.deploy.log
+.site-url
+*.log
