@@ -1,4 +1,4 @@
-// DAVRO Worker: site, install scripts, raw skills, MCP server, audit, builder, marketplace.
+// DAVRO Worker: site, install scripts, raw skills, MCP server, audit, builder, marketplace, holder access.
 import { json, bad, text, preflight, rateLimit, bump } from "./util.js";
 import { AGENTS, AGENT, skillMd, cursorMdc, agentsBlock } from "./agents.js";
 import { shScript, psScript } from "./install.js";
@@ -7,6 +7,7 @@ import { build, MODELS } from "./build.js";
 import { mcp } from "./mcp.js";
 import { marketApi, marketContent, getListing, publishMsg, unlistMsg, licenseMsg } from "./market.js";
 import { solRpc, accountInfo, checkTransfer } from "./sol.js";
+import { holderApi, holderFromReq, holderMsg, LIMITS } from "./holder.js";
 
 const BUILD_DAILY = 200;
 const pubAgent = (a, installs) => ({ id: a.id, name: a.name, discipline: a.discipline, desc: a.desc, installs });
@@ -32,14 +33,18 @@ async function api(req, env, url, origin) {
     return json({ agents: AGENTS.length, installs: inst, audits: +(audits || 0), builds: +(builds || 0), listings: (idx || []).length });
   }
   if (p === "/api/audit" && req.method === "POST") {
-    if (!(await rateLimit(env, req, "audit", 8))) return bad("8 audits per minute, wait a moment", 429);
+    const h = await holderFromReq(env, req), lim = h ? LIMITS.holder.auditPerMin : LIMITS.open.auditPerMin;
+    if (!(await rateLimit(env, req, h ? "audith" : "audit", lim))) return bad(`${lim} audits per minute, wait a moment`, 429);
     const b = await req.json().catch(() => ({}));
     try { const r = await audit(b.url); await bump(env, "n:audits"); return json(r); } catch (e) { return bad(String(e.message || e)); }
   }
   if (p === "/api/build" && req.method === "POST") {
-    if (!(await rateLimit(env, req, "build", 4))) return bad("4 builds per minute, wait a moment", 429);
-    const day = "n:build:" + new Date().toISOString().slice(0, 10);
-    if (+((await env.DB.get(day)) || 0) >= BUILD_DAILY) return bad("the builder reached its daily capacity, it resets at 00:00 UTC", 429);
+    const h = await holderFromReq(env, req), today = new Date().toISOString().slice(0, 10);
+    // holders build on their own daily quota; everyone else shares the open daily capacity
+    const day = h ? `n:hbuild:${h}:${today}` : "n:build:" + today, cap = h ? LIMITS.holder.buildPerDay : BUILD_DAILY;
+    const perMin = h ? LIMITS.holder.buildPerMin : LIMITS.open.buildPerMin;
+    if (!(await rateLimit(env, req, h ? "buildh" : "build", perMin))) return bad(`${perMin} builds per minute, wait a moment`, 429);
+    if (+((await env.DB.get(day)) || 0) >= cap) return bad(h ? `you used your ${cap} holder builds today, they reset at 00:00 UTC` : "the builder reached its daily capacity, it resets at 00:00 UTC", 429);
     const b = await req.json().catch(() => ({}));
     try {
       const r = await build(env, b);
@@ -63,6 +68,7 @@ async function api(req, env, url, origin) {
     if (t === "publish") return json({ message: publishMsg(slug, s.get("price") || "0", s.get("hash") || "", ts) });
     if (t === "unlist") return json({ message: unlistMsg(slug, ts) });
     if (t === "license") return json({ message: licenseMsg(slug, ts) });
+    if (t === "holder") return json({ message: holderMsg(s.get("wallet") || "", ts) });
     return bad("unknown type");
   }
   if (p === "/api/ops/checktx") {
@@ -72,6 +78,7 @@ async function api(req, env, url, origin) {
     return json(await checkTransfer(env, s.get("sig"), s.get("from"), s.get("to"), +s.get("lamports"), 10 ** 9));
   }
   if (p.startsWith("/api/market")) return marketApi(req, env, url);
+  if (p.startsWith("/api/holder")) return holderApi(req, env, url);
   return null;
 }
 

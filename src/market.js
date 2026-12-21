@@ -3,6 +3,7 @@
 import { json, bad, rateLimit, verifySol, sha256hex, randHex, isAddr, clean } from "./util.js";
 import { AGENT } from "./agents.js";
 import { checkTransfer } from "./sol.js";
+import { isHolder, mintOf } from "./holder.js";
 
 export const CATS = ["Interface", "Animation", "Identity", "3D", "Gameplay", "Video", "Server", "Security", "Testing", "Speed", "Data", "Smart contracts", "Writing", "Other"];
 const SLUG = /^[a-z0-9][a-z0-9-]{2,31}$/;
@@ -15,11 +16,22 @@ const getIndex = async (env) => (await env.DB.get("mk:index", "json")) || [];
 export const getListing = (env, slug) => env.DB.get("mk:" + slug, "json");
 const pub = (l) => ({ slug: l.slug, name: l.name, desc: l.desc, cat: l.cat, price: l.price, seller: l.seller, created: l.created, updated: l.updated, sales: l.sales || 0, installs: l.installs || 0, size: l.size });
 
+// Creators who hold the DAVRO token get a Holder badge and are listed first (balances cached 10 min).
+async function holderSellers(env, sellers) {
+  const out = new Set();
+  if (!mintOf(env)) return out;
+  await Promise.all([...new Set(sellers)].slice(0, 60).map(async (w) => { if (await isHolder(env, w)) out.add(w); }));
+  return out;
+}
+
 export async function listMarket(env, q = "") {
   const idx = await getIndex(env);
   const all = (await Promise.all(idx.slice(0, 300).map((s) => getListing(env, s)))).filter(Boolean).map(pub);
   const t = q.toLowerCase().trim();
-  return t ? all.filter((l) => (l.name + " " + l.desc + " " + l.cat + " " + l.slug).toLowerCase().includes(t)) : all;
+  const hits = t ? all.filter((l) => (l.name + " " + l.desc + " " + l.cat + " " + l.slug).toLowerCase().includes(t)) : all;
+  const hs = await holderSellers(env, hits.map((l) => l.seller));
+  hits.forEach((l) => { l.holder = hs.has(l.seller); });
+  return [...hits.filter((l) => l.holder), ...hits.filter((l) => !l.holder)];
 }
 
 // Returns the skill text when the key (or free price) allows it, else null.
@@ -42,6 +54,7 @@ export async function marketApi(req, env, url) {
     const l = await getListing(env, m[1]);
     if (!l) return bad("listing not found", 404);
     const out = pub(l);
+    out.holder = await isHolder(env, l.seller);
     if (l.price === 0) out.content = await env.DB.get("mkc:" + l.slug);
     else out.preview = ((await env.DB.get("mkc:" + l.slug)) || "").slice(0, 280);
     return json(out);

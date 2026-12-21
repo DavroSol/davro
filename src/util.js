@@ -1,5 +1,5 @@
 export const BRAND = "DAVRO";
-const CORS = { "access-control-allow-origin": "*", "access-control-allow-headers": "content-type, authorization, mcp-session-id, mcp-protocol-version", "access-control-allow-methods": "GET, POST, OPTIONS" };
+const CORS = { "access-control-allow-origin": "*", "access-control-allow-headers": "content-type, authorization, mcp-session-id, mcp-protocol-version, x-davro-holder", "access-control-allow-methods": "GET, POST, OPTIONS" };
 export const json = (d, s = 200, h = {}) => new Response(JSON.stringify(d), { status: s, headers: { "content-type": "application/json", ...CORS, ...h } });
 export const bad = (m, s = 400) => json({ error: m }, s);
 export const text = (t, type = "text/plain; charset=utf-8", s = 200, h = {}) => new Response(t, { status: s, headers: { "content-type": type, ...CORS, "cache-control": "no-store", ...h } });

@@ -24,7 +24,7 @@ async function runTool(env, name, a = {}) {
     case "solana_account": return accountText(await accountInfo(env, String(a.address || "").trim()));
     case "search_market": {
       const l = await listMarket(env, String(a.query || ""));
-      return l.length ? l.slice(0, 40).map((x) => `${x.slug} | ${x.name} | ${x.cat} | ${x.price ? x.price + " SOL" : "free"} | by ${x.seller} | ${x.desc}`).join("\n") : "No community skill matches.";
+      return l.length ? l.slice(0, 40).map((x) => `${x.slug} | ${x.name} | ${x.cat} | ${x.price ? x.price + " SOL" : "free"} | by ${x.seller}${x.holder ? " (holder)" : ""} | ${x.desc}`).join("\n") : "No community skill matches.";
     }
     case "get_market_skill": {
       const r = await marketContent(env, String(a.slug || ""), "");
