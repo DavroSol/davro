@@ -1,6 +1,6 @@
 {
   "name": "davro",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Expert agents for Claude Code, Cursor, Codex and VS Code, a hosted MCP server and a Solana marketplace for skills.",
   "license": "MIT",
   "homepage": "https://davro.xyz",

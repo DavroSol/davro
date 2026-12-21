@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.0 - 2026-12-21
+
+- Holder access: wallets holding the DAVRO token verify with a signed message and get higher Workshop and Inspection limits, a Holder badge and top placement in the market. Balances are read on Solana mainnet.
+- `search_market` marks listings from holders.
+
 ## 1.0.0 - 2026-12-21
 
 First public release.

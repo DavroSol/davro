@@ -14,3 +14,8 @@ id = "REPLACE_KV_ID"
 
 [ai]
 binding = "AI"
+
+# DAVRO token mint (set at launch) and the amount a wallet needs for holder access
+[vars]
+CA = ""
+HOLD_MIN = "1000000"

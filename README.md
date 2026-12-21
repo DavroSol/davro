@@ -121,6 +121,20 @@ Each agent is also exposed as an MCP prompt named `davro-<id>`.
 
 DAVRO never holds funds and takes no cut.
 
+## Holder access
+
+Wallets holding at least `HOLD_MIN` of the DAVRO token (1,000,000 by default) get more out of the platform:
+
+| | Open | Holder |
+| --- | --- | --- |
+| Workshop | 4 builds per minute, shared daily capacity | 10 builds per minute, 40 a day of your own |
+| Inspection | 8 audits per minute | 30 audits per minute |
+| Market | standard listing | Holder badge, listed first |
+
+The wallet signs a free message (`DAVRO holder`, wallet, timestamp). The Worker verifies the ed25519 signature, reads the balance on Solana mainnet (`getTokenAccountsByOwner` filtered by the mint, `jsonParsed`) and returns a 24 hour session token sent as the `x-davro-holder` header. Balances are cached for 10 minutes and read again after that, so access follows the wallet. Nothing is locked, staked or transferred.
+
+The mint is the `CA` variable in `wrangler.toml`. While it is empty, holder verification is closed.
+
 ## Also on davro.xyz
 
 - **Inspection**: the `audit_page` tool with a web interface.
@@ -139,6 +153,9 @@ DAVRO never holds funds and takes no cut.
 | `POST /api/market/publish` | Signed listing |
 | `POST /api/market/buy` | `{ "slug", "buyer", "tx" }` |
 | `POST /api/market/license` | Recover a key by signing with the buyer wallet |
+| `GET /api/holder/config` | Token mint, holder minimum and limits |
+| `POST /api/holder/verify` | `{ "wallet", "sig", "ts" }`, returns a holder session token |
+| `GET /api/holder/session` | Status of the `x-davro-holder` session |
 | `GET /llms.txt` | Machine readable summary |
 
 ## Development
@@ -146,11 +163,11 @@ DAVRO never holds funds and takes no cut.
 ```sh
 npm install
 npm run dev     # local Worker on http://localhost:8787
-npm test        # 23 tests: unit + the Worker running locally
+npm test        # 27 tests: unit + the Worker running locally
 npm run smoke   # checks a live deployment (default https://davro.xyz)
 ```
 
-The tests cover base58 and ed25519 signature checks, skill rendering, a real install / update / remove run of the shell installer, PowerShell installer rules, the payment check against recorded Solana transactions, the MCP protocol, and the whole marketplace flow with real wallet signatures. CI runs them on every push, plus `shellcheck` on the generated installer. A scheduled job checks davro.xyz every six hours.
+The tests cover base58 and ed25519 signature checks, skill rendering, a real install / update / remove run of the shell installer, PowerShell installer rules, the payment check against recorded Solana transactions, the MCP protocol, and the whole marketplace flow with real wallet signatures, and the holder balance check. CI runs them on every push, plus `shellcheck` on the generated installer. A scheduled job checks davro.xyz every six hours.
 
 See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the request flow, the payment check and the KV layout.
 
@@ -176,6 +193,7 @@ src/
   audit.js     page audit (HTMLRewriter)
   build.js     Workshop (Workers AI)
   market.js    marketplace
+  holder.js    holder access (token balance on Solana)
   sol.js       Solana RPC and payment check
   util.js      base58, ed25519 verification, rate limits
 public/        the site
