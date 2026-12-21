@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DAVRO | Expert agents for the tools you already build in</title>
+<meta name="description" content="DAVRO installs expert agents into Claude Code, Cursor, Codex and VS Code with one command. Hosted MCP server, live page audits, an AI builder and a Solana marketplace for community skills.">
+<meta property="og:title" content="DAVRO">
+<meta property="og:description" content="Twelve expert agents. One command each. Skills, MCP and a Solana marketplace for coding agents.">
+<meta property="og:image" content="/assets/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0a0a0a">
+<link rel="icon" href="/assets/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0a0a;--bg2:#101010;--panel:#141413;--ink:#ecebe6;--ink2:#c9c7c0;--mute:#8b8983;--dim:#5d5b57;
+  --line:rgba(236,235,230,.12);--line2:rgba(236,235,230,.22);--ok:#b9d8a8;--warn:#e0c48a;--bad:#e39a8a;
+  --sans:"Inter Tight",system-ui,-apple-system,Segoe UI,sans-serif;--mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+  --pad:clamp(18px,4vw,56px);--max:1280px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{overflow-x:hidden;scroll-behavior:smooth;scroll-padding-top:76px}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:200;opacity:.07;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+a{color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.mono{font-family:var(--mono)}
+.wrap{max-width:var(--max);margin:0 auto;padding:0 var(--pad)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* top bar */
+.top{position:fixed;top:0;left:0;right:0;z-index:50;height:64px;display:flex;align-items:center;border-bottom:1px solid transparent;transition:background .3s,border-color .3s}
+.top.solid{background:rgba(10,10,10,.86);backdrop-filter:blur(10px);border-color:var(--line)}
+.top .wrap{display:flex;align-items:center;gap:22px;width:100%}
+.brand{display:flex;align-items:center;gap:11px;text-decoration:none;font-weight:600;letter-spacing:.18em;font-size:15px}
+.brand svg{width:26px;height:26px}
+.nav{display:flex;gap:4px;margin-left:auto}
+.nav a{text-decoration:none;font-size:13.5px;color:var(--ink2);padding:8px 11px;border-radius:2px;transition:color .2s,background .2s}
+.nav a:hover{color:var(--ink);background:rgba(236,235,230,.06)}
+.acts{display:flex;gap:8px;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:38px;padding:0 15px;border:1px solid var(--line2);background:transparent;border-radius:2px;font-size:13.5px;font-weight:500;text-decoration:none;white-space:nowrap;transition:background .2s,border-color .2s,color .2s}
+.btn:hover{border-color:var(--ink);background:rgba(236,235,230,.05)}
+.btn.solid{background:var(--ink);color:#0a0a0a;border-color:var(--ink)}
+.btn.solid:hover{background:#fff}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.btn.x{width:38px;padding:0}
+.btn.x svg{width:15px;height:15px}
+.menu{display:none;width:38px;padding:0}
+.wallet{position:relative}
+.wmenu{position:absolute;right:0;top:44px;background:var(--panel);border:1px solid var(--line2);min-width:200px;padding:6px;display:none}
+.wmenu.open{display:block}
+.wmenu div{font-family:var(--mono);font-size:12px;color:var(--mute);padding:8px 10px;word-break:break-all}
+.wmenu button{width:100%;text-align:left;background:none;border:0;padding:9px 10px;font-size:13.5px}
+.wmenu button:hover{background:rgba(236,235,230,.07)}
+
+/* hero */
+.hero{position:relative;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;overflow:hidden;overflow:clip;border-bottom:1px solid var(--line)}
+.hero .photo{position:absolute;inset:-4%;background:url(/assets/concrete.jpg) center 40%/cover;filter:grayscale(1) contrast(.9) brightness(.32);animation:drift 40s ease-in-out infinite alternate}
+@keyframes drift{from{transform:scale(1.02) translate3d(0,0,0)}to{transform:scale(1.08) translate3d(-1.2%,-1%,0)}}
+.hero .shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(10,10,10,.92) 0%,rgba(10,10,10,.55) 55%,rgba(10,10,10,.25) 100%),linear-gradient(0deg,rgba(10,10,10,1) 0%,rgba(10,10,10,0) 30%)}
+.hero .grid{position:absolute;inset:0;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:calc(100% / 12) 120px;mask-image:linear-gradient(180deg,transparent,#000 20%,#000 70%,transparent);opacity:.45}
+.hero .wrap{position:relative;flex:1;display:flex;flex-direction:column;padding-top:88px;padding-bottom:44px;width:100%}
+.ca{display:inline-flex;align-items:center;gap:10px;align-self:flex-start;border:1px solid var(--line2);background:rgba(10,10,10,.7);padding:6px 6px 6px 12px;font-family:var(--mono);font-size:12.5px;max-width:100%}
+.ca b{font-weight:500;color:var(--mute);letter-spacing:.08em}
+.ca[hidden]{display:none}
+.ca{margin-bottom:26px}
+.ca span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.sq{width:30px;height:30px;flex:none;background:#000;border:1px solid var(--line2);display:grid;place-items:center;cursor:pointer;color:var(--ink)}
+.sq:hover{border-color:var(--ink)}
+.sq svg{width:14px;height:14px}
+.herobody{margin-top:auto;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:40px;align-items:end}
+.tag{font-family:var(--mono);font-size:12px;letter-spacing:.14em;color:var(--mute);text-transform:uppercase;display:flex;gap:14px;align-items:center}
+.tag i{display:block;width:36px;height:1px;background:var(--line2)}
+h1{font-size:clamp(42px,7vw,104px);line-height:.95;letter-spacing:-.035em;font-weight:600;margin:22px 0 22px}
+h1 em{font-style:normal;color:var(--mute)}
+.lead{font-size:clamp(16px,1.5vw,19px);color:var(--ink2);max-width:600px}
+.cmd{margin-top:30px;border:1px solid var(--line2);background:rgba(10,10,10,.78);max-width:640px}
+.cmd .tabs{display:flex;border-bottom:1px solid var(--line)}
+.tabs button{background:none;border:0;padding:9px 14px;font-size:12.5px;font-family:var(--mono);color:var(--mute);border-right:1px solid var(--line)}
+.tabs button[aria-selected=true]{color:var(--ink);background:rgba(236,235,230,.06)}
+.cmd .line{display:flex;align-items:center;gap:10px;padding:10px 10px 10px 16px}
+.cmd code{font-family:var(--mono);font-size:13.5px;flex:1;min-width:0;overflow-x:auto;white-space:nowrap;scrollbar-width:none}
+.cmd code::-webkit-scrollbar{display:none}
+.cmd code s{text-decoration:none;color:var(--dim)}
+.plan{position:relative;justify-self:end;width:min(100%,420px);aspect-ratio:1}
+.plan svg{width:100%;height:100%;overflow:visible}
+.plan .draw path{fill:none;stroke:var(--ink);stroke-width:2.4;stroke-dasharray:1400;stroke-dashoffset:1400;animation:dr 2.6s cubic-bezier(.6,.1,.2,1) forwards}
+.plan .draw path:nth-child(2){animation-delay:.25s}.plan .draw path:nth-child(3){animation-delay:.5s}
+.plan .fill path{fill:var(--ink);opacity:0;animation:fi 1s ease 2.3s forwards}
+@keyframes dr{to{stroke-dashoffset:0}}@keyframes fi{to{opacity:1}}
+.plan .dim{stroke:var(--mute);stroke-width:1.4;fill:none}
+.plan text{font-family:var(--mono);font-size:22px;fill:var(--mute)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line2);margin-top:44px}
+.stats div{padding:14px 0 0;border-right:1px solid var(--line);padding-left:16px}
+.stats div:first-child{padding-left:0}
+.stats div:last-child{border-right:0}
+.stats b{display:block;font-size:clamp(22px,2.6vw,32px);font-weight:500;letter-spacing:-.02em}
+.stats span{font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;color:var(--mute);text-transform:uppercase}
+
+/* sheets */
+section.sheet{border-bottom:1px solid var(--line);padding:clamp(60px,8vw,110px) 0}
+.title{display:grid;grid-template-columns:auto 1fr auto;border:1px solid var(--line2);margin-bottom:46px}
+.title > *{padding:14px 18px;border-right:1px solid var(--line2)}
+.title > *:last-child{border-right:0}
+.title .no{font-family:var(--mono);font-size:12px;color:var(--mute);letter-spacing:.1em;display:flex;flex-direction:column;justify-content:space-between;min-width:110px}
+.title .no b{font-size:34px;color:var(--ink);font-weight:500;font-family:var(--sans);letter-spacing:-.02em;line-height:1}
+.title h2{font-size:clamp(28px,4vw,52px);line-height:1;letter-spacing:-.03em;font-weight:600;align-self:center}
+.title p{font-size:15px;color:var(--ink2);max-width:360px;align-self:center}
+.reveal{opacity:0;transform:translateY(18px);transition:opacity .8s cubic-bezier(.2,.8,.2,1),transform .8s cubic-bezier(.2,.8,.2,1)}
+.reveal.in{opacity:1;transform:none}
+
+/* directory */
+.board{border:1px solid var(--line2);background:linear-gradient(180deg,#0e0e0e,#0b0b0b)}
+.bhead,.row .rh{display:grid;grid-template-columns:70px minmax(140px,.9fr) 150px minmax(0,2fr) 120px;align-items:center}
+.bhead{font-family:var(--mono);font-size:11px;letter-spacing:.14em;color:var(--dim);text-transform:uppercase;border-bottom:1px solid var(--line2)}
+.bhead span,.row .rh > *{padding:13px 16px}
+.row{border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row .rh{width:100%;background:none;border:0;text-align:left;transition:background .2s}
+.row .rh:hover{background:rgba(236,235,230,.035)}
+.rh .lv{font-family:var(--mono);font-size:13px;color:var(--mute)}
+.rh .nm{font-size:19px;font-weight:600;letter-spacing:-.01em}
+.rh .ds{font-family:var(--mono);font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.08em}
+.rh .dc{font-size:14px;color:var(--ink2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rh .go{font-family:var(--mono);font-size:12px;text-align:right;color:var(--ink2)}
+.rh .go i{display:inline-block;width:9px;height:9px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg);margin-left:10px;transition:transform .25s;position:relative;top:-2px}
+.row.open .rh .go i{transform:rotate(-135deg);top:2px}
+.row .body{display:grid;grid-template-rows:0fr;transition:grid-template-rows .35s cubic-bezier(.2,.8,.2,1)}
+.row.open .body{grid-template-rows:1fr}
+.row .body > div{overflow:hidden}
+.detail{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:28px;padding:6px 16px 26px 86px}
+.detail p{color:var(--ink2);font-size:15px}
+.detail .meta{margin-top:14px;font-family:var(--mono);font-size:12px;color:var(--mute);display:flex;gap:18px;flex-wrap:wrap}
+.detail .meta a{color:var(--ink2)}
+.codes{border:1px solid var(--line2)}
+.codes .tabs{border-bottom:1px solid var(--line)}
+.codes pre{font-family:var(--mono);font-size:12.5px;padding:14px 50px 14px 14px;white-space:pre-wrap;word-break:break-all;position:relative;color:var(--ink);min-height:58px}
+.codes pre .sq{position:absolute;right:10px;top:10px}
+
+/* audit */
+.audit form{display:flex;border:1px solid var(--line2);background:var(--bg2)}
+.audit input{flex:1;min-width:0;background:none;border:0;padding:0 18px;height:58px;font-size:17px;font-family:var(--mono)}
+.audit input::placeholder{color:var(--dim)}
+.audit form .btn{height:auto;border:0;border-left:1px solid var(--line2);padding:0 26px}
+.ares{display:grid;grid-template-columns:300px minmax(0,1fr);gap:0;border:1px solid var(--line2);border-top:0}
+.ares[hidden]{display:none}
+.score{padding:28px;border-right:1px solid var(--line2);display:flex;flex-direction:column;gap:16px}
+.score .n{font-size:110px;line-height:.8;font-weight:500;letter-spacing:-.06em}
+.score .n small{font-size:22px;color:var(--mute);letter-spacing:0;margin-left:6px}
+.bar{height:6px;background:var(--line);position:relative}
+.bar i{position:absolute;inset:0 auto 0 0;background:var(--ink);transition:width 1s cubic-bezier(.2,.8,.2,1)}
+.score dl{font-family:var(--mono);font-size:12px;display:grid;grid-template-columns:1fr auto;gap:6px 10px;color:var(--mute)}
+.score dd{color:var(--ink);text-align:right}
+.issues{max-height:520px;overflow:auto}
+.issue{display:grid;grid-template-columns:92px minmax(0,1fr);gap:14px;padding:16px 20px;border-bottom:1px solid var(--line)}
+.issue:last-child{border-bottom:0}
+.sev{font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.1em;padding-top:3px}
+.sev.critical{color:var(--bad)}.sev.high{color:var(--warn)}.sev.medium{color:var(--ink2)}.sev.low{color:var(--mute)}
+.issue b{font-weight:500;display:block}
+.issue span{color:var(--mute);font-size:14px}
+.issue em{font-style:normal;font-family:var(--mono);font-size:11px;color:var(--dim);display:block;margin-bottom:3px;letter-spacing:.06em;text-transform:uppercase}
+.note{font-family:var(--mono);font-size:12.5px;color:var(--mute);margin-top:14px;min-height:18px}
+.note.err{color:var(--bad)}
+
+/* builder */
+.bctl{display:grid;grid-template-columns:200px 200px minmax(0,1fr) auto;border:1px solid var(--line2);background:var(--bg2)}
+.bctl > *{border-right:1px solid var(--line2)}
+.bctl > *:last-child{border-right:0}
+.field{display:flex;flex-direction:column;padding:10px 14px;gap:3px}
+.field label{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+.field select,.field input,.field textarea{background:none;border:0;padding:2px 0;font-size:15px;width:100%;outline:none}
+.field select option{background:#141413}
+.field textarea{resize:vertical;min-height:24px;line-height:1.4}
+.bctl .btn{height:auto;border:0;padding:0 26px}
+.stage{border:1px solid var(--line2);border-top:0}
+.sbar{display:flex;align-items:center;gap:6px;padding:8px 10px;border-bottom:1px solid var(--line2);flex-wrap:wrap}
+.sbar .tabs{display:flex;border:1px solid var(--line)}
+.sbar .tabs button:last-child{border-right:0}
+.sbar .sp{flex:1}
+.sbar .btn{height:32px;font-size:12.5px;padding:0 11px}
+.viewport{background:repeating-linear-gradient(45deg,#0d0d0d 0 12px,#101010 12px 24px);height:min(72vh,680px);display:flex;justify-content:center;padding:16px;position:relative}
+.viewport iframe[hidden]{display:none}
+.viewport iframe{border:1px solid var(--line2);background:#fff;width:100%;height:100%;transition:width .35s cubic-bezier(.2,.8,.2,1)}
+.viewport pre{display:none;position:absolute;inset:16px;overflow:auto;background:#0b0b0b;border:1px solid var(--line2);padding:16px;font-family:var(--mono);font-size:12.5px;white-space:pre-wrap;word-break:break-word;color:var(--ink2)}
+.viewport.code pre{display:block}
+.empty{position:absolute;inset:16px;display:grid;place-items:center;text-align:center;color:var(--mute);font-size:15px;padding:20px}
+.empty b{display:block;color:var(--ink);font-size:20px;font-weight:500;margin-bottom:6px}
+.busy{position:absolute;inset:16px;display:none;place-items:center;background:rgba(10,10,10,.75);font-family:var(--mono);font-size:13px}
+.busy.on{display:grid}
+.spin{width:44px;height:44px;margin:0 auto 14px;animation:rot 2.4s linear infinite}
+@keyframes rot{to{transform:rotate(360deg)}}
+
+/* market */
+.mtool{display:flex;gap:0;border:1px solid var(--line2);background:var(--bg2);flex-wrap:wrap}
+.mtool input,.mtool select{background:none;border:0;border-right:1px solid var(--line2);padding:0 16px;height:52px;font-size:15px;outline:none}
+.mtool input{flex:1;min-width:180px}
+.mtool select option{background:#141413}
+.mtool .btn{height:52px;border:0;padding:0 22px}
+.mlist{border:1px solid var(--line2);border-top:0}
+.mrow{display:grid;grid-template-columns:minmax(0,1.6fr) 140px 120px 110px;align-items:center;border-bottom:1px solid var(--line);width:100%;background:none;border-left:0;border-right:0;border-top:0;text-align:left;padding:0}
+.mrow:last-child{border-bottom:0}
+.mrow > *{padding:16px 18px}
+.mrow:hover{background:rgba(236,235,230,.035)}
+.mrow b{display:block;font-size:17px;font-weight:600}
+.mrow small{display:block;color:var(--mute);font-size:13.5px;margin-top:2px}
+.mrow .c,.mrow .s{font-family:var(--mono);font-size:12px;color:var(--mute)}
+.mrow .p{font-family:var(--mono);font-size:14px;text-align:right}
+.mempty{padding:44px 20px;text-align:center;color:var(--mute)}
+.mempty b{display:block;color:var(--ink);font-size:19px;font-weight:500;margin-bottom:6px}
+.panel{border:1px solid var(--line2);border-top:0;background:var(--bg2);display:none}
+.panel.open{display:block}
+.pgrid{display:grid;grid-template-columns:1fr 1fr 1fr 1fr}
+.pgrid .field{border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.pgrid .field.w2{grid-column:span 2}.pgrid .field.w4{grid-column:span 4;border-right:0}
+.pgrid .field:nth-child(4){border-right:0}
+.pgrid textarea{min-height:220px;font-family:var(--mono);font-size:13px}
+.pfoot{display:flex;align-items:center;gap:14px;padding:12px 14px;flex-wrap:wrap}
+.pfoot .note{margin:0;flex:1}
+.drawer{border:1px solid var(--line2);border-top:0;padding:26px;display:none;background:#0d0d0d}
+.drawer.open{display:block}
+.drawer h3{font-size:28px;letter-spacing:-.02em;font-weight:600}
+.drawer .kv{display:flex;flex-wrap:wrap;gap:8px 22px;font-family:var(--mono);font-size:12px;color:var(--mute);margin:10px 0 16px}
+.drawer .kv a{color:var(--ink2)}
+.drawer p{color:var(--ink2);max-width:760px}
+.drawer .dact{display:flex;gap:10px;margin:18px 0;flex-wrap:wrap}
+.drawer pre.prev{font-family:var(--mono);font-size:12px;color:var(--mute);white-space:pre-wrap;border-left:2px solid var(--line2);padding-left:14px;max-height:180px;overflow:hidden;margin-top:16px}
+
+/* floors */
+.floors{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line2)}
+.floor{position:relative;min-height:380px;padding:26px;display:flex;flex-direction:column;justify-content:flex-end;border-right:1px solid var(--line2);overflow:hidden}
+.floor:last-child{border-right:0}
+.floor::before{content:"";position:absolute;inset:0;background:var(--img,url(/assets/monument.jpg)) var(--bp,center)/cover;filter:grayscale(1) brightness(.27) contrast(.9);transition:transform 1.2s cubic-bezier(.2,.8,.2,1)}
+.floor:hover::before{transform:scale(1.05)}
+.floor > *{position:relative}
+.floor .k{font-family:var(--mono);font-size:12px;letter-spacing:.14em;color:var(--mute);position:absolute;top:26px;left:26px}
+.floor h3{font-size:26px;letter-spacing:-.02em;font-weight:600;margin-bottom:8px}
+.floor p{color:var(--ink2);font-size:15px}
+
+/* mcp */
+.mcpg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border:1px solid var(--line2)}
+.mcpg > div{padding:26px}
+.mcpg > div:first-child{border-right:1px solid var(--line2)}
+.mcpg h3{font-size:13px;font-family:var(--mono);letter-spacing:.14em;color:var(--mute);text-transform:uppercase;font-weight:400;margin-bottom:16px}
+.endpoint{display:flex;align-items:center;gap:10px;border:1px solid var(--line2);padding:8px 8px 8px 14px;font-family:var(--mono);font-size:14px;margin-bottom:22px}
+.endpoint span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.tools{list-style:none}
+.tools li{display:grid;grid-template-columns:150px minmax(0,1fr);gap:12px;padding:11px 0;border-bottom:1px solid var(--line);font-size:14px}
+.tools li:last-child{border-bottom:0}
+.tools code{font-family:var(--mono);font-size:12.5px}
+.tools span{color:var(--ink2)}
+
+/* faq */
+.faq details{border-bottom:1px solid var(--line2)}
+.faq details:first-child{border-top:1px solid var(--line2)}
+.faq summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:60px 1fr 20px;align-items:center;padding:20px 0;font-size:clamp(17px,1.8vw,21px);font-weight:500;letter-spacing:-.01em}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary span{font-family:var(--mono);font-size:12px;color:var(--mute)}
+.faq summary i{width:12px;height:12px;position:relative}
+.faq summary i::before,.faq summary i::after{content:"";position:absolute;background:var(--ink);left:0;top:5px;width:12px;height:1.5px;transition:transform .25s}
+.faq summary i::after{transform:rotate(90deg)}
+.faq details[open] summary i::after{transform:rotate(0)}
+.faq details p{padding:0 40px 22px 60px;color:var(--ink2);max-width:880px}
+.faq code{font-family:var(--mono);font-size:13px;background:rgba(236,235,230,.07);padding:1px 6px}
+
+/* footer */
+footer{position:relative;overflow:hidden;padding:90px 0 36px}
+footer .big{display:flex;align-items:flex-end;justify-content:space-between;gap:30px;flex-wrap:wrap}
+footer .big svg{width:clamp(90px,14vw,170px);height:auto}
+footer .big h2{font-size:clamp(56px,13vw,200px);line-height:.8;letter-spacing:-.05em;font-weight:600}
+footer .fl{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-top:50px;padding-top:18px;border-top:1px solid var(--line2);font-family:var(--mono);font-size:12px;color:var(--mute)}
+footer .fl a{color:var(--ink2);text-decoration:none;margin-left:18px}
+footer .fl a:first-child{margin-left:0}
+.toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,20px);background:var(--ink);color:#0a0a0a;font-family:var(--mono);font-size:13px;padding:10px 16px;opacity:0;pointer-events:none;transition:.3s;z-index:300;max-width:calc(100% - 40px)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* responsive */
+@media (max-width:1100px){
+  .bhead,.row .rh{grid-template-columns:60px minmax(130px,1fr) 140px 110px}
+  .bhead .hd,.rh .dc{display:none}
+  .detail{padding-left:76px}
+  .bctl{grid-template-columns:1fr 1fr}
+  .bctl > .field.p{grid-column:span 2;border-right:0;border-top:1px solid var(--line2)}
+  .bctl > .field:nth-child(2){border-right:0}
+  .bctl .btn{grid-column:span 2;height:52px;border-top:1px solid var(--line2)}
+}
+@media (max-width:900px){
+  .nav{display:none;position:absolute;top:64px;left:0;right:0;flex-direction:column;background:rgba(10,10,10,.97);border-bottom:1px solid var(--line);padding:10px var(--pad) 16px}
+  .nav.open{display:flex}
+  .nav a{padding:12px 4px;font-size:16px}
+  .menu{display:inline-flex}
+  .acts{margin-left:auto}
+  .herobody{grid-template-columns:minmax(0,1fr)}
+  .herobody > div{min-width:0}
+  .plan{position:absolute;right:-60px;top:110px;width:300px;opacity:.35;z-index:-1}
+  .title{grid-template-columns:auto 1fr}
+  .title p{grid-column:span 2;border-top:1px solid var(--line2);max-width:none}
+  .title h2{border-right:0}
+  .detail{grid-template-columns:1fr;padding:6px 16px 22px}
+  .ares{grid-template-columns:1fr}
+  .score{border-right:0;border-bottom:1px solid var(--line2)}
+  .floors{grid-template-columns:1fr}
+  .floor{border-right:0;border-bottom:1px solid var(--line2);min-height:260px}
+  .floor:last-child{border-bottom:0}
+  .mcpg{grid-template-columns:1fr}
+  .mcpg > div:first-child{border-right:0;border-bottom:1px solid var(--line2)}
+  .mrow{grid-template-columns:minmax(0,1fr) 100px}
+  .mrow .c,.mrow .s{display:none}
+  .pgrid{grid-template-columns:1fr 1fr}
+  .pgrid .field.w2,.pgrid .field.w4{grid-column:span 2}
+  .pgrid .field:nth-child(2n){border-right:0}
+}
+@media (max-width:560px){
+  .top .wrap{gap:10px}
+  .btn.cw span{display:none}
+  .bhead,.row .rh{grid-template-columns:44px minmax(0,1fr) 36px}
+  .bhead .hs,.bhead .hi,.rh .ds{display:none}
+  .rh .go b{display:none}
+  .bhead span,.row .rh > *{padding:13px 10px}
+  .stats{grid-template-columns:1fr 1fr}
+  .stats div:nth-child(2){border-right:0}
+  .stats div:nth-child(3){padding-left:0}
+  .stats div:nth-child(n+3){margin-top:14px;border-top:1px solid var(--line)}
+  .audit form{flex-direction:column}
+  .audit input{flex:none;height:54px}
+  .audit form .btn{border-left:0;border-top:1px solid var(--line2);height:50px}
+  .score .n{font-size:84px}
+  .issue{grid-template-columns:1fr;gap:4px}
+  .bctl{grid-template-columns:1fr}
+  .bctl > .field{border-right:0!important;border-bottom:1px solid var(--line2)}
+  .bctl > .field.p{grid-column:auto;border-top:0}
+  .bctl .btn{grid-column:auto;border-top:0}
+  .sbar .tabs button{padding:8px 9px}
+  .mtool input,.mtool select{border-right:0;border-bottom:1px solid var(--line2);width:100%}
+  .mtool .btn{width:100%}
+  .pgrid{grid-template-columns:1fr}
+  .pgrid .field,.pgrid .field.w2,.pgrid .field.w4{grid-column:auto;border-right:0}
+  .tools li{grid-template-columns:1fr;gap:2px}
+  .faq summary{grid-template-columns:40px 1fr 20px}
+  .faq details p{padding-left:40px;padding-right:0}
+  footer .fl a{margin-left:12px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}.plan .draw path{stroke-dashoffset:0}.plan .fill path{opacity:1}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="mk" viewBox="130.1 118.2 739.7 739.7"><path d="M500.0 442.0 L662.3 268.0 L662.3 171.2 L500.0 345.2 L337.7 171.2 L337.7 268.0 Z"/><path d="M550.2 529.0 L619.8 756.5 L703.6 804.9 L634.0 577.4 L865.9 523.9 L782.0 475.5 Z"/><path d="M449.8 529.0 L218.0 475.5 L134.1 523.9 L366.0 577.4 L296.4 804.9 L380.2 756.5 Z"/></symbol>
+<symbol id="cp" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 16V4h12" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+<symbol id="gh" viewBox="0 0 24 24"><path fill="currentColor" d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.54-3.88-1.54-.53-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.62 1.58.23 2.75.11 3.04.74.8 1.18 1.83 1.18 3.08 0 4.41-2.69 5.38-5.25 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5z"/></symbol>
+<symbol id="xl" viewBox="0 0 24 24"><path fill="currentColor" d="M18.9 2H22l-6.8 7.8L23 22h-6.2l-4.9-6.4L6.3 22H3.2l7.3-8.3L1 2h6.4l4.4 5.8L18.9 2zm-1.1 18h1.7L6.3 3.9H4.5L17.8 20z"/></symbol>
+</defs></svg>
+
+<header class="top" id="top">
+  <div class="wrap">
+    <a class="brand" href="#" aria-label="DAVRO home"><svg fill="#ecebe6"><use href="#mk"/></svg>DAVRO</a>
+    <nav class="nav" id="nav" aria-label="Sections">
+      <a href="#agents">Agents</a><a href="#audit">Audit</a><a href="#builder">Builder</a><a href="#market">Market</a><a href="#mcp">MCP</a><a href="#faq">FAQ</a>
+    </nav>
+    <div class="acts">
+      <div class="wallet">
+        <button class="btn cw" id="wbtn" aria-haspopup="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="14"/><path d="M16 13h2M2 10h20"/></svg><span id="wlabel">Connect</span></button>
+        <div class="wmenu" id="wmenu"><div id="waddr"></div><button id="wcopy">Copy address</button><button id="wout">Disconnect</button></div>
+      </div>
+      <a class="btn x" href="https://github.com/DavroSol/davro" target="_blank" rel="noopener" aria-label="DAVRO on GitHub"><svg><use href="#gh"/></svg></a>
+      <a class="btn x" href="https://x.com/usedavro" target="_blank" rel="noopener" aria-label="DAVRO on X"><svg><use href="#xl"/></svg></a>
+      <button class="btn menu" id="menu" aria-label="Open menu" aria-expanded="false"><svg width="16" height="16" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M3 7h18M3 17h18"/></svg></button>
+    </div>
+  </div>
+</header>
+
+<main>
+<section class="hero" aria-label="Introduction">
+  <div class="photo" aria-hidden="true"></div><div class="shade" aria-hidden="true"></div><div class="grid" aria-hidden="true"></div>
+  <div class="wrap">
+    <div class="ca" id="ca" hidden><b>CA</b><span id="cav"></span><button class="sq" id="cacopy" aria-label="Copy contract address"><svg><use href="#cp"/></svg></button></div>
+    <div class="herobody">
+      <div>
+        <div class="tag"><span>Sheet 01</span><i></i><span>Expert agents</span></div>
+        <h1>Twelve specialists.<br><em>One line to hire each.</em></h1>
+        <p class="lead">DAVRO installs expert agents into Claude Code, Cursor, Codex and VS Code. Skills that load where your tools already look, a hosted MCP server, live page audits, and a Solana market for the agents the community builds.</p>
+        <div class="cmd">
+          <div class="tabs" role="tablist"><button role="tab" aria-selected="true" data-os="sh">macOS / Linux</button><button role="tab" aria-selected="false" data-os="ps">Windows</button><button role="tab" aria-selected="false" data-os="mcp">MCP</button></div>
+          <div class="line"><code id="herocmd"></code><button class="sq" data-copy="herocmd" aria-label="Copy command"><svg><use href="#cp"/></svg></button></div>
+        </div>
+      </div>
+      <div class="plan" aria-hidden="true">
+        <svg viewBox="40 40 920 920">
+          <g class="dim"><path d="M134 900 H866 M134 885 V915 M866 885 V915"/><path d="M930 171 V805 M915 171 H945 M915 805 H945"/><circle cx="500" cy="500" r="40" stroke-dasharray="4 8"/><path d="M500 60 V130 M500 870 V940" stroke-dasharray="3 9"/></g>
+          <text x="470" y="950">732</text><text x="945" y="500" transform="rotate(90 945 500)">634</text>
+          <g class="draw"><path d="M500.0 442.0 L662.3 268.0 L662.3 171.2 L500.0 345.2 L337.7 171.2 L337.7 268.0 Z"/><path d="M550.2 529.0 L619.8 756.5 L703.6 804.9 L634.0 577.4 L865.9 523.9 L782.0 475.5 Z"/><path d="M449.8 529.0 L218.0 475.5 L134.1 523.9 L366.0 577.4 L296.4 804.9 L380.2 756.5 Z"/></g>
+          <g class="fill"><path d="M500.0 442.0 L662.3 268.0 L662.3 171.2 L500.0 345.2 L337.7 171.2 L337.7 268.0 Z"/><path d="M550.2 529.0 L619.8 756.5 L703.6 804.9 L634.0 577.4 L865.9 523.9 L782.0 475.5 Z"/><path d="M449.8 529.0 L218.0 475.5 L134.1 523.9 L366.0 577.4 L296.4 804.9 L380.2 756.5 Z"/></g>
+        </svg>
+      </div>
+    </div>
+    <div class="stats" aria-live="polite">
+      <div><b id="s-agents">12</b><span>Agents</span></div>
+      <div><b id="s-inst">0</b><span>Installs</span></div>
+      <div><b id="s-aud">0</b><span>Pages audited</span></div>
+      <div><b id="s-list">0</b><span>Market listings</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="sheet" id="agents">
+  <div class="wrap">
+    <div class="title reveal"><div class="no">Sheet<b>02</b></div><h2>The directory</h2><p>Every floor holds one specialist. Open a floor to get its install command for your system.</p></div>
+    <div class="board reveal" id="board">
+      <div class="bhead"><span>Lvl</span><span>Agent</span><span class="hs">Discipline</span><span class="hd">Brief</span><span class="hi" style="text-align:right">Install</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="sheet audit" id="audit">
+  <div class="wrap">
+    <div class="title reveal"><div class="no">Sheet<b>03</b></div><h2>Inspection</h2><p>Paste any public page. The UI/UX agent's audit runs on our servers and scores it out of 100, with a fix for every issue.</p></div>
+    <form id="aform" class="reveal"><label class="sr" for="aurl">Page URL</label><input id="aurl" type="text" inputmode="url" placeholder="yoursite.com" autocomplete="off" spellcheck="false" required><button class="btn solid" id="abtn">Run audit</button></form>
+    <div class="note" id="anote"></div>
+    <div class="ares" id="ares" hidden>
+      <div class="score"><div class="n"><span id="ascore">0</span><small>/100</small></div><div class="bar"><i id="abar" style="width:0"></i></div><dl id="astats"></dl></div>
+      <div class="issues" id="aissues"></div>
+    </div>
+  </div>
+</section>
+
+<section class="sheet" id="builder">
+  <div class="wrap">
+    <div class="title reveal"><div class="no">Sheet<b>04</b></div><h2>Workshop</h2><p>Pick an agent and describe a page. It writes the full HTML, then keeps editing it with every new instruction.</p></div>
+    <form class="bctl reveal" id="bform">
+      <div class="field"><label for="bagent">Agent</label><select id="bagent"></select></div>
+      <div class="field"><label for="bmodel">Model</label><select id="bmodel"><option value="qwen-coder">Qwen 2.5 Coder 32B</option><option value="llama-70b">Llama 3.3 70B</option></select></div>
+      <div class="field p"><label for="bprompt">Instruction</label><textarea id="bprompt" rows="1" placeholder="A pricing page for a ceramics studio, three plans, warm and minimal" required></textarea></div>
+      <button class="btn solid" id="bbtn">Build</button>
+    </form>
+    <div class="note" id="bnote"></div>
+    <div class="stage reveal">
+      <div class="sbar">
+        <div class="tabs" role="tablist" aria-label="Preview size"><button type="button" aria-selected="true" data-w="100%">Desktop</button><button type="button" aria-selected="false" data-w="820px">Tablet</button><button type="button" aria-selected="false" data-w="390px">Mobile</button></div>
+        <div class="tabs"><button type="button" aria-selected="false" id="bcode">Code</button></div>
+        <span class="sp"></span>
+        <button class="btn" type="button" id="bnew" disabled>New page</button>
+        <button class="btn" type="button" id="bopen" disabled>Open</button>
+        <button class="btn" type="button" id="bdl" disabled>Download</button>
+      </div>
+      <div class="viewport" id="vp">
+        <iframe id="bframe" title="Builder preview" sandbox="allow-scripts" hidden></iframe>
+        <pre id="bsrc"></pre>
+        <div class="empty" id="bempty"><div><b>Nothing built yet</b>Write an instruction above. Your page appears here.</div></div>
+        <div class="busy" id="bbusy"><div><svg class="spin" fill="#ecebe6"><use href="#mk"/></svg>The agent is building</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sheet" id="market">
+  <div class="wrap">
+    <div class="title reveal"><div class="no">Sheet<b>05</b></div><h2>Market</h2><p>Skills built by the community. Free ones install in one line. Paid ones are paid in SOL straight to the creator's wallet.</p></div>
+    <div class="mtool reveal"><label class="sr" for="mq">Search skills</label><input id="mq" type="search" placeholder="Search skills"><label class="sr" for="mcat">Category</label><select id="mcat"><option value="">All categories</option></select><button class="btn solid" id="mpub">Sell a skill</button></div>
+    <form class="panel" id="ppanel">
+      <div class="pgrid">
+        <div class="field w2"><label for="pname">Name</label><input id="pname" maxlength="48" placeholder="Tailwind Refactor" required></div>
+        <div class="field"><label for="pslug">Slug</label><input id="pslug" maxlength="32" placeholder="tailwind-refactor" required></div>
+        <div class="field"><label for="pprice">Price in SOL (0 = free)</label><input id="pprice" type="number" min="0" max="50" step="0.001" value="0" required></div>
+        <div class="field w2"><label for="pcat">Category</label><select id="pcat"></select></div>
+        <div class="field w2"><label for="pdesc">One line description</label><input id="pdesc" maxlength="280" placeholder="What the skill does and when an agent should use it" required></div>
+        <div class="field w4"><label for="pcontent">Skill instructions (Markdown, like a SKILL.md)</label><textarea id="pcontent" placeholder="# Tailwind Refactor&#10;&#10;## When to use&#10;...&#10;&#10;## Workflow&#10;1. ..." required></textarea></div>
+      </div>
+      <div class="pfoot"><span class="note" id="pnote">Your wallet signs the listing. Buyers pay this wallet directly.</span><button type="button" class="btn" id="pcancel">Cancel</button><button class="btn solid" id="psend">Sign and publish</button></div>
+    </form>
+    <div class="drawer" id="drawer"></div>
+    <div class="mlist" id="mlist"></div>
+  </div>
+</section>
+
+<section class="sheet" id="how">
+  <div class="wrap">
+    <div class="title reveal"><div class="no">Sheet<b>06</b></div><h2>How it works</h2><p>No new app to learn. The agents move into the tools you already use.</p></div>
+    <div class="floors reveal">
+      <div class="floor" style="--bp:30% 20%"><span class="k">Floor 01</span><h3>Pick a specialist</h3><p>Twelve official agents, from UI/UX to Solana, plus everything the market sells.</p></div>
+      <div class="floor" style="--bp:50% 40%;--img:url(/assets/concrete.jpg)"><span class="k">Floor 02</span><h3>Run one command</h3><p>The skill lands in <span class="mono">.claude/skills</span>, <span class="mono">.cursor/rules</span> and <span class="mono">AGENTS.md</span>. Run it again to update, add <span class="mono">remove</span> to uninstall.</p></div>
+      <div class="floor" style="--bp:75% 85%"><span class="k">Floor 03</span><h3>Work as usual</h3><p>Your coding agent picks the right specialist for the task and calls DAVRO tools like page audits and Solana reads over MCP.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="sheet" id="mcp">
+  <div class="wrap">
+    <div class="title reveal"><div class="no">Sheet<b>07</b></div><h2>MCP reference</h2><p>One hosted server, no key. Streamable HTTP, works with every MCP client.</p></div>
+    <div class="mcpg reveal">
+      <div>
+        <h3>Endpoint</h3>
+        <div class="endpoint"><span id="mcpurl">https://davro.xyz/mcp</span><button class="sq" data-copy="mcpurl" aria-label="Copy endpoint"><svg><use href="#cp"/></svg></button></div>
+        <h3>Connect your client</h3>
+        <div class="codes">
+          <div class="tabs" role="tablist" id="ctabs"><button aria-selected="true" data-c="claude">Claude Code</button><button aria-selected="false" data-c="cursor">Cursor</button><button aria-selected="false" data-c="codex">Codex</button><button aria-selected="false" data-c="vscode">VS Code</button></div>
+          <pre id="cfg"></pre>
+        </div>
+      </div>
+      <div>
+        <h3>Tools</h3>
+        <ul class="tools">
+          <li><code>list_agents</code><span>The twelve agents with what each one does.</span></li>
+          <li><code>get_agent</code><span>Full instructions of one agent, followed for the current task.</span></li>
+          <li><code>audit_page</code><span>Scores a public page out of 100 with a fix for every issue.</span></li>
+          <li><code>solana_account</code><span>Owner, balance, executable flag and mint details of any mainnet address.</span></li>
+          <li><code>search_market</code><span>Finds community skills, with price and creator.</span></li>
+          <li><code>get_market_skill</code><span>Reads a free community skill by slug.</span></li>
+        </ul>
+        <h3 style="margin-top:22px">Prompts</h3>
+        <p style="color:var(--ink2);font-size:14px">Each agent is also exposed as a prompt named <span class="mono">davro-&lt;id&gt;</span>, so clients with a prompt picker can load it in one click.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sheet faq" id="faq">
+  <div class="wrap">
+    <div class="title reveal"><div class="no">Sheet<b>08</b></div><h2>Questions</h2><p>What people ask before the first install.</p></div>
+    <div class="reveal">
+      <details><summary><span>01</span>What exactly gets installed?<i></i></summary><p>Plain text files in the folder where you run the command: <code>.claude/skills/davro-&lt;id&gt;/SKILL.md</code> for Claude Code, <code>.cursor/rules/davro-&lt;id&gt;.mdc</code> for Cursor and a marked block in <code>AGENTS.md</code> for Codex, VS Code and other agents. If the Claude Code CLI is present, the DAVRO MCP server is registered too. Nothing runs in the background.</p></details>
+      <details><summary><span>02</span>How do I update or remove an agent?<i></i></summary><p>Run the install command again to update. To remove: <code>curl -fsSL https://davro.xyz/i/&lt;id&gt; | sh -s remove</code>, or on Windows <code>$env:DAVRO_REMOVE=1; irm https://davro.xyz/i/&lt;id&gt;.ps1 | iex</code>. Only DAVRO files and the DAVRO block in AGENTS.md are touched.</p></details>
+      <details><summary><span>03</span>Is it free?<i></i></summary><p>The twelve official agents, the MCP server, audits and the builder are free. Market skills are priced by their creators, from free to 50 SOL.</p></details>
+      <details><summary><span>04</span>How does paying for a market skill work?<i></i></summary><p>Your wallet sends SOL directly to the creator's wallet. DAVRO reads that transfer on Solana mainnet, checks the amount, the sender and the receiver, and gives you a personal install key. DAVRO never holds anyone's funds. Lost your key? Click "Recover my key" on the skill and sign with the wallet that paid.</p></details>
+      <details><summary><span>05</span>How do I sell a skill?<i></i></summary><p>Click "Sell a skill", write the instructions in Markdown, set a price and sign with your Solana wallet. The signature proves you own the listing. You can update it later with the same slug and wallet.</p></details>
+      <details><summary><span>06</span>Which tools are supported?<i></i></summary><p>Claude Code, Cursor, Codex CLI and VS Code through skills and AGENTS.md, and any client that speaks MCP over HTTP through the hosted server.</p></details>
+      <details><summary><span>07</span>Is the code public?<i></i></summary><p>Yes. The Worker, the site, the installers and all twelve agents are on <a href="https://github.com/DavroSol/davro" target="_blank" rel="noopener" style="color:var(--ink)">GitHub</a> under the MIT license, with the test suite and the CI that runs it.</p></details>
+      <details><summary><span>08</span>Will DAVRO ever DM me?<i></i></summary><p>No. DAVRO never sends DMs, never asks for a seed phrase or a private key, and never asks you to sign anything outside davro.xyz. Signing a listing or a key recovery is a free message signature, not a transaction.</p></details>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="big"><h2>DAVRO</h2><svg fill="#ecebe6" aria-hidden="true"><use href="#mk"/></svg></div>
+    <div class="fl"><span>Expert agents for the tools you already build in. Open source, MIT. Built on Solana.</span><span><a href="https://github.com/DavroSol/davro" target="_blank" rel="noopener">GitHub</a><a href="/llms.txt">llms.txt</a><a href="#mcp">MCP</a><a href="https://x.com/usedavro" target="_blank" rel="noopener">X</a></span></div>
+  </div>
+</footer>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+const CA = "";
+const ORIGIN = location.origin;
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const short = (a) => a ? a.slice(0, 4) + "..." + a.slice(-4) : "";
+const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
+let toastT;
+function toast(m) { const t = $("#toast"); t.textContent = m; t.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("on"), 2400); }
+async function copy(txt) { try { await navigator.clipboard.writeText(txt); } catch { const ta = document.createElement("textarea"); ta.value = txt; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove(); } toast("Copied"); }
+async function api(path, body) {
+  const r = await fetch(path, body ? { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) } : {});
+  let j = {}; try { j = await r.json(); } catch {}
+  if (!r.ok && r.status !== 202) throw new Error(j.error || "request failed (" + r.status + ")");
+  j._status = r.status; return j;
+}
+const cmds = (id, market, key) => {
+  const base = market ? `${ORIGIN}/i/m/${id}` : `${ORIGIN}/i/${id}`, q = key ? `?k=${key}` : "";
+  return { sh: `curl -fsSL ${market && key ? '"' + base + q + '"' : base} | sh`, ps: `irm ${market && key ? '"' + base + ".ps1" + q + '"' : base + ".ps1"} | iex`, mcp: `claude mcp add --transport http davro ${ORIGIN}/mcp` };
+};
+
+/* top bar */
+const topbar = $("#top");
+addEventListener("scroll", () => topbar.classList.toggle("solid", scrollY > 30), { passive: true });
+$("#menu").onclick = () => { const o = $("#nav").classList.toggle("open"); $("#menu").setAttribute("aria-expanded", o); };
+$$("#nav a").forEach((a) => a.onclick = () => $("#nav").classList.remove("open"));
+$("#mcpurl").textContent = ORIGIN + "/mcp";
+
+/* CA */
+if (CA) { $("#ca").hidden = false; $("#cav").textContent = CA; $("#cacopy").onclick = () => copy(CA); }
+
+/* copy buttons */
+document.addEventListener("click", (e) => { const b = e.target.closest("[data-copy]"); if (b) copy($("#" + b.dataset.copy).textContent); const c = e.target.closest("[data-copytext]"); if (c) copy(c.dataset.copytext); });
+
+/* hero command */
+let heroOs = "sh";
+function heroCmd() { const c = cmds("ui-ux"); $("#herocmd").innerHTML = heroOs === "sh" ? esc(c.sh) : heroOs === "ps" ? esc(c.ps) : esc(c.mcp); }
+$$(".cmd .tabs button").forEach((b) => b.onclick = () => { $$(".cmd .tabs button").forEach((x) => x.setAttribute("aria-selected", x === b)); heroOs = b.dataset.os; heroCmd(); });
+heroCmd();
+
+/* stats */
+function count(el, n) { const s = +el.textContent.replace(/\D/g, "") || 0, t0 = performance.now(); const f = (t) => { const k = Math.min(1, (t - t0) / 900); el.textContent = Math.round(s + (n - s) * (1 - Math.pow(1 - k, 3))).toLocaleString("en-US"); if (k < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); }
+async function stats() { try { const s = await api("/api/stats"); count($("#s-agents"), s.agents); count($("#s-inst"), s.installs); count($("#s-aud"), s.audits); count($("#s-list"), s.listings); } catch {} }
+stats();
+
+/* directory */
+let AG = [];
+async function loadAgents() {
+  const { agents } = await api("/api/agents"); AG = agents;
+  const b = $("#board");
+  agents.forEach((a, i) => {
+    const r = document.createElement("div"); r.className = "row"; const c = cmds(a.id);
+    r.innerHTML = `<button class="rh" aria-expanded="false"><span class="lv">L${String(i + 1).padStart(2, "0")}</span><span class="nm">${esc(a.name)}</span><span class="ds">${esc(a.discipline)}</span><span class="dc">${esc(a.desc)}</span><span class="go"><b>Open</b><i></i></span></button>
+    <div class="body"><div><div class="detail"><div><p>${esc(a.desc)}</p><div class="meta"><span>${a.installs.toLocaleString("en-US")} installs</span><a href="/raw/${a.id}/SKILL.md" target="_blank" rel="noopener">Read SKILL.md</a><span>MCP prompt davro-${a.id}</span></div></div>
+    <div class="codes"><div class="tabs" role="tablist"><button aria-selected="true" data-k="sh">macOS / Linux</button><button aria-selected="false" data-k="ps">Windows</button><button aria-selected="false" data-k="rm">Remove</button></div><pre><span class="t">${esc(c.sh)}</span><button class="sq" aria-label="Copy command"><svg><use href="#cp"/></svg></button></pre></div></div></div></div>`;
+    const rh = $(".rh", r); rh.onclick = () => { const o = r.classList.toggle("open"); rh.setAttribute("aria-expanded", o); };
+    const t = $(".t", r), set = (k) => { t.textContent = k === "sh" ? c.sh : k === "ps" ? c.ps : `curl -fsSL ${ORIGIN}/i/${a.id} | sh -s remove\n\nWindows:\n$env:DAVRO_REMOVE=1; irm ${ORIGIN}/i/${a.id}.ps1 | iex`; };
+    $$(".tabs button", r).forEach((x) => x.onclick = () => { $$(".tabs button", r).forEach((y) => y.setAttribute("aria-selected", y === x)); set(x.dataset.k); });
+    $("pre .sq", r).onclick = () => copy(t.textContent);
+    b.appendChild(r);
+  });
+  $("#bagent").innerHTML = agents.map((a) => `<option value="${a.id}">${esc(a.name)}</option>`).join("");
+}
+loadAgents().catch(() => {});
+
+/* audit */
+$("#aform").onsubmit = async (e) => {
+  e.preventDefault();
+  const n = $("#anote"), btn = $("#abtn"); n.className = "note"; n.textContent = "Fetching and inspecting the page..."; btn.disabled = true;
+  try {
+    const r = await api("/api/audit", { url: $("#aurl").value });
+    n.textContent = "Audited " + r.url;
+    $("#ares").hidden = false;
+    $("#ascore").textContent = "0"; count($("#ascore"), r.score);
+    requestAnimationFrame(() => $("#abar").style.width = r.score + "%");
+    const s = r.stats;
+    $("#astats").innerHTML = [["Server", r.ms + " ms"], ["HTML", (r.bytes / 1024).toFixed(0) + " KB"], ["Images", s.images], ["Missing alt", s.imagesWithoutAlt], ["Fields", s.fields], ["Links", s.links], ["Scripts", s.scripts]].map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join("");
+    $("#aissues").innerHTML = r.issues.length ? r.issues.map((i) => `<div class="issue"><span class="sev ${i.sev}">${i.sev}</span><div><em>${esc(i.cat)}</em><b>${esc(i.msg)}</b><span>${esc(i.fix)}</span></div></div>`).join("") : `<div class="issue"><span class="sev low">clear</span><div><b>No issue found by the static checks.</b><span>Install the UI/UX agent to go further in your own codebase.</span></div></div>`;
+    stats();
+  } catch (err) { n.className = "note err"; n.textContent = err.message; }
+  btn.disabled = false;
+};
+
+/* builder */
+let page = "";
+const frame = $("#bframe"), vp = $("#vp");
+function showPage() { frame.hidden = !page; frame.srcdoc = page; $("#bsrc").textContent = page; $("#bempty").hidden = !!page; ["#bnew", "#bopen", "#bdl"].forEach((s) => $(s).disabled = !page); }
+$("#bprompt").addEventListener("input", (e) => { e.target.style.height = "auto"; e.target.style.height = Math.min(e.target.scrollHeight, 160) + "px"; });
+$("#bprompt").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); $("#bform").requestSubmit(); } });
+$("#bform").onsubmit = async (e) => {
+  e.preventDefault();
+  const n = $("#bnote"), btn = $("#bbtn"); n.className = "note"; n.textContent = ""; btn.disabled = true; $("#bbusy").classList.add("on");
+  try {
+    const r = await api("/api/build", { prompt: $("#bprompt").value, agent: $("#bagent").value, model: $("#bmodel").value, html: page });
+    page = r.html; showPage(); n.textContent = `Built by the ${AG.find((a) => a.id === r.agent)?.name || ""} agent with ${r.model}. Write another instruction to edit this page.`;
+    $("#bprompt").value = ""; $("#bprompt").style.height = "auto"; stats();
+  } catch (err) { n.className = "note err"; n.textContent = err.message; }
+  btn.disabled = false; $("#bbusy").classList.remove("on");
+};
+$$(".sbar .tabs button[data-w]").forEach((b) => b.onclick = () => { $$(".sbar .tabs button[data-w]").forEach((x) => x.setAttribute("aria-selected", x === b)); frame.style.width = b.dataset.w; });
+$("#bcode").onclick = () => { const o = vp.classList.toggle("code"); $("#bcode").setAttribute("aria-selected", o); };
+$("#bnew").onclick = () => { page = ""; showPage(); $("#bnote").textContent = ""; };
+$("#bopen").onclick = () => { const u = URL.createObjectURL(new Blob([page], { type: "text/html" })); open(u, "_blank"); };
+$("#bdl").onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([page], { type: "text/html" })); a.download = "index.html"; a.click(); };
+
+/* wallet */
+const B58 = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
+function b58(u8) { const d = []; for (const b of u8) { let c = b; for (let i = 0; i < d.length; i++) { c += d[i] << 8; d[i] = c % 58; c = (c / 58) | 0; } while (c) { d.push(c % 58); c = (c / 58) | 0; } } let o = ""; for (const b of u8) { if (b === 0) o += "1"; else break; } return o + d.reverse().map((x) => B58[x]).join(""); }
+const provider = () => window.phantom?.solana || (window.solana?.isPhantom || window.solana?.signMessage ? window.solana : null) || window.solflare || null;
+let wallet = null;
+function setWallet(pk) {
+  wallet = pk; $("#wlabel").textContent = pk ? short(pk) : "Connect"; $("#waddr").textContent = pk || "";
+  if (!pk) $("#wmenu").classList.remove("open");
+}
+async function connect() {
+  const p = provider();
+  if (!p) { toast("Install Phantom or another Solana wallet"); open("https://phantom.app/", "_blank"); throw new Error("no wallet"); }
+  const r = await p.connect(); const pk = (r?.publicKey || p.publicKey).toString(); setWallet(pk); return pk;
+}
+$("#wbtn").onclick = async (e) => { e.stopPropagation(); if (wallet) { $("#wmenu").classList.toggle("open"); return; } try { await connect(); } catch {} };
+$("#wcopy").onclick = () => copy(wallet);
+$("#wout").onclick = async () => { try { await provider()?.disconnect(); } catch {} setWallet(null); toast("Disconnected"); };
+document.addEventListener("click", (e) => { if (!e.target.closest(".wallet")) $("#wmenu").classList.remove("open"); });
+async function sign(message) {
+  if (!wallet) await connect();
+  const r = await provider().signMessage(new TextEncoder().encode(message), "utf8");
+  return b58(r.signature || r);
+}
+
+/* market */
+let CATS = [], LIST = [];
+async function sha256hex(s) { const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)); return [...new Uint8Array(h)].map((b) => b.toString(16).padStart(2, "0")).join(""); }
+async function loadMarket() {
+  const q = $("#mq").value, cat = $("#mcat").value;
+  const r = await api("/api/market?q=" + encodeURIComponent(q));
+  if (!CATS.length) { CATS = r.categories; $("#mcat").innerHTML += CATS.map((c) => `<option>${esc(c)}</option>`).join(""); $("#pcat").innerHTML = CATS.map((c) => `<option>${esc(c)}</option>`).join(""); }
+  LIST = r.listings.filter((l) => !cat || l.cat === cat);
+  $("#mlist").innerHTML = LIST.length ? LIST.map((l) => `<button class="mrow" data-slug="${esc(l.slug)}"><span><b>${esc(l.name)}</b><small>${esc(l.desc)}</small></span><span class="c">${esc(l.cat)}</span><span class="s">${l.installs} installs</span><span class="p">${l.price ? l.price + " SOL" : "Free"}</span></button>`).join("")
+    : `<div class="mempty"><b>${q || cat ? "No skill matches" : "No listings yet"}</b>${q || cat ? "Try other words or another category." : "Be the first to sell a skill to every DAVRO user."}</div>`;
+}
+let mqT; $("#mq").oninput = () => { clearTimeout(mqT); mqT = setTimeout(() => loadMarket().catch(() => {}), 250); };
+$("#mcat").onchange = () => loadMarket().catch(() => {});
+loadMarket().catch(() => { $("#mlist").innerHTML = `<div class="mempty"><b>Market unavailable</b>Refresh the page in a moment.</div>`; });
+
+$("#mpub").onclick = () => { $("#drawer").classList.remove("open"); $("#ppanel").classList.add("open"); $("#pname").focus(); };
+$("#pcancel").onclick = () => $("#ppanel").classList.remove("open");
+$("#pname").oninput = () => { if (!$("#pslug").dataset.touched) $("#pslug").value = $("#pname").value.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 32); };
+$("#pslug").oninput = () => $("#pslug").dataset.touched = 1;
+$("#ppanel").onsubmit = async (e) => {
+  e.preventDefault();
+  const n = $("#pnote"), btn = $("#psend"); n.className = "note"; btn.disabled = true;
+  try {
+    const content = $("#pcontent").value.replace(/\r\n/g, "\n").slice(0, 60000);
+    const price = Math.round(Number($("#pprice").value) * 1000) / 1000, slug = $("#pslug").value.trim().toLowerCase();
+    if (content.trim().length < 200) throw new Error("Write at least 200 characters of instructions");
+    if (!wallet) await connect();
+    const hash = await sha256hex(content), ts = String(Date.now());
+    n.textContent = "Sign the listing in your wallet...";
+    const { message } = await api(`/api/messages?type=publish&slug=${encodeURIComponent(slug)}&price=${price}&hash=${hash}&ts=${ts}`);
+    const sig = await sign(message);
+    await api("/api/market/publish", { slug, name: $("#pname").value, desc: $("#pdesc").value, cat: $("#pcat").value, price, content, wallet, sig, ts });
+    n.textContent = "Published."; toast("Your skill is live"); $("#ppanel").reset(); delete $("#pslug").dataset.touched; $("#ppanel").classList.remove("open");
+    await loadMarket(); stats(); openListing(slug);
+  } catch (err) { n.className = "note err"; n.textContent = err.message === "no wallet" ? "Connect a Solana wallet to publish" : err.message; }
+  btn.disabled = false;
+};
+
+$("#mlist").onclick = (e) => { const b = e.target.closest(".mrow"); if (b) openListing(b.dataset.slug); };
+async function openListing(slug) {
+  const d = $("#drawer"); $("#ppanel").classList.remove("open");
+  const l = await api("/api/market/" + encodeURIComponent(slug));
+  const key = store.get("davro:key:" + slug);
+  const mine = wallet && wallet === l.seller;
+  d.innerHTML = `<h3>${esc(l.name)}</h3><div class="kv"><span>${esc(l.cat)}</span><span>${l.price ? l.price + " SOL" : "Free"}</span><span>${l.installs} installs</span><span>${l.sales} sales</span><span>by <a href="https://solscan.io/account/${esc(l.seller)}" target="_blank" rel="noopener">${short(l.seller)}</a></span><span>updated ${new Date(l.updated).toISOString().slice(0, 10)}</span></div>
+  <p>${esc(l.desc)}</p><div class="dact" id="dact"></div><div id="dcmd"></div>${l.content || l.preview ? `<pre class="prev">${esc((l.content || l.preview).slice(0, 600))}</pre>` : ""}`;
+  d.classList.add("open"); d.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  const act = $("#dact"), showCmd = (k) => { const c = cmds(slug, true, k); $("#dcmd").innerHTML = `<div class="codes"><div class="tabs"><button aria-selected="true" data-k="sh">macOS / Linux</button><button aria-selected="false" data-k="ps">Windows</button></div><pre><span class="t">${esc(c.sh)}</span><button class="sq" aria-label="Copy command"><svg><use href="#cp"/></svg></button></pre></div>`; const t = $("#dcmd .t"); $$("#dcmd .tabs button").forEach((x) => x.onclick = () => { $$("#dcmd .tabs button").forEach((y) => y.setAttribute("aria-selected", y === x)); t.textContent = x.dataset.k === "sh" ? c.sh : c.ps; }); $("#dcmd .sq").onclick = () => copy(t.textContent); };
+  const note = document.createElement("span"); note.className = "note"; note.style.margin = "0";
+  if (!l.price || key) { showCmd(key); }
+  if (l.price && !key) {
+    const buy = document.createElement("button"); buy.className = "btn solid"; buy.textContent = `Buy for ${l.price} SOL`; buy.onclick = () => purchase(l, buy, note, showCmd);
+    const rec = document.createElement("button"); rec.className = "btn"; rec.textContent = "Recover my key"; rec.onclick = () => recover(l, note, showCmd);
+    act.append(buy, rec);
+  }
+  const cl = document.createElement("button"); cl.className = "btn"; cl.textContent = "Close"; cl.onclick = () => d.classList.remove("open");
+  if (mine) { const un = document.createElement("button"); un.className = "btn"; un.textContent = "Unlist"; un.onclick = () => unlist(l, note); act.append(un); }
+  act.append(cl, note);
+}
+async function purchase(l, btn, note, showCmd) {
+  note.className = "note"; btn.disabled = true;
+  try {
+    const pk = wallet || await connect();
+    if (pk === l.seller) throw new Error("This is your own listing: use Recover my key");
+    note.textContent = "Preparing the transfer...";
+    const w3 = await import("https://esm.sh/@solana/web3.js@1.98.0?bundle");
+    const bh = await api("/api/blockhash");
+    const tx = new w3.Transaction({ feePayer: new w3.PublicKey(pk), blockhash: bh.blockhash, lastValidBlockHeight: bh.lastValidBlockHeight })
+      .add(w3.SystemProgram.transfer({ fromPubkey: new w3.PublicKey(pk), toPubkey: new w3.PublicKey(l.seller), lamports: Math.round(l.price * 1e9) }));
+    note.textContent = "Approve the payment in your wallet...";
+    const { signature } = await provider().signAndSendTransaction(tx);
+    note.textContent = "Payment sent. Waiting for Solana to confirm...";
+    for (let i = 0; i < 40; i++) {
+      const r = await api("/api/market/buy", { slug: l.slug, buyer: pk, tx: signature });
+      if (r.key) { store.set("davro:key:" + l.slug, r.key); note.textContent = "Purchased. Your install command is ready."; showCmd(r.key); btn.remove(); stats(); return; }
+      await new Promise((x) => setTimeout(x, 2500));
+    }
+    throw new Error("Not confirmed yet. Use Recover my key in a minute.");
+  } catch (err) { note.className = "note err"; note.textContent = err.message === "no wallet" ? "Connect a Solana wallet" : (err.message || "payment cancelled"); }
+  btn.disabled = false;
+}
+async function recover(l, note, showCmd) {
+  note.className = "note";
+  try {
+    const pk = wallet || await connect(); const ts = String(Date.now());
+    const { message } = await api(`/api/messages?type=license&slug=${encodeURIComponent(l.slug)}&ts=${ts}`);
+    const sig = await sign(message);
+    const r = await api("/api/market/license", { slug: l.slug, wallet: pk, sig, ts });
+    store.set("davro:key:" + l.slug, r.key); note.textContent = "Key recovered."; showCmd(r.key);
+  } catch (err) { note.className = "note err"; note.textContent = err.message === "no wallet" ? "Connect a Solana wallet" : err.message; }
+}
+async function unlist(l, note) {
+  try {
+    const ts = String(Date.now()); const { message } = await api(`/api/messages?type=unlist&slug=${encodeURIComponent(l.slug)}&ts=${ts}`);
+    await api("/api/market/unlist", { slug: l.slug, sig: await sign(message), ts });
+    $("#drawer").classList.remove("open"); toast("Listing removed"); loadMarket(); stats();
+  } catch (err) { note.className = "note err"; note.textContent = err.message; }
+}
+
+/* MCP configs */
+const CFG = {
+  claude: `claude mcp add --transport http davro ${ORIGIN}/mcp`,
+  cursor: `// .cursor/mcp.json\n{\n  "mcpServers": {\n    "davro": { "url": "${ORIGIN}/mcp" }\n  }\n}`,
+  codex: `# ~/.codex/config.toml\n[mcp_servers.davro]\nurl = "${ORIGIN}/mcp"`,
+  vscode: `// .vscode/mcp.json\n{\n  "servers": {\n    "davro": { "type": "http", "url": "${ORIGIN}/mcp" }\n  }\n}`,
+};
+function setCfg(k) { $("#cfg").innerHTML = `<span class="t">${esc(CFG[k])}</span><button class="sq" aria-label="Copy configuration"><svg><use href="#cp"/></svg></button>`; $("#cfg .sq").onclick = () => copy(CFG[k]); }
+$$("#ctabs button").forEach((b) => b.onclick = () => { $$("#ctabs button").forEach((x) => x.setAttribute("aria-selected", x === b)); setCfg(b.dataset.c); });
+setCfg("claude");
+
+/* reveal */
+const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: .12 });
+$$(".reveal").forEach((el) => io.observe(el));
+</script>
+</body>
+</html>
