@@ -195,6 +195,25 @@ section.sheet{border-bottom:1px solid var(--line);padding:clamp(60px,8vw,110px) 
 .spin{width:44px;height:44px;margin:0 auto 14px;animation:rot 2.4s linear infinite}
 @keyframes rot{to{transform:rotate(360deg)}}
 
+/* holders */
+.hgrid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);border:1px solid var(--line2)}
+.htable{border-right:1px solid var(--line2)}
+.hr{display:grid;grid-template-columns:1fr 1fr 1fr;border-bottom:1px solid var(--line)}
+.hr:last-child{border-bottom:0}
+.hr > span{padding:18px;font-size:15px;color:var(--ink2);border-right:1px solid var(--line)}
+.hr > span:last-child{border-right:0;color:var(--ink)}
+.hr > span:first-child{color:var(--ink);font-weight:500}
+.hr.hh > span{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);padding:12px 18px;font-weight:400}
+.hr.hh > span:last-child{color:var(--ink)}
+.hcard{padding:24px;display:flex;flex-direction:column;gap:14px;background:linear-gradient(180deg,#111,#0c0c0c)}
+.hcard .k{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+.hmin{font-family:var(--mono);font-size:14px;color:var(--ink2)}
+.hmin b{display:block;font-family:var(--sans);font-size:clamp(34px,3.4vw,46px);font-weight:600;letter-spacing:-.03em;color:var(--ink);line-height:1.05;margin-bottom:2px}
+.hcard p{color:var(--ink2);font-size:14.5px}
+.hcard .btn{height:46px;align-self:stretch}
+.hcard .note{margin-top:0}
+.hcard .note.ok{color:var(--ok)}
+
 /* market */
 .mtool{display:flex;gap:0;border:1px solid var(--line2);background:var(--bg2);flex-wrap:wrap}
 .mtool input,.mtool select{background:none;border:0;border-right:1px solid var(--line2);padding:0 16px;height:52px;font-size:15px;outline:none}
@@ -210,6 +229,7 @@ section.sheet{border-bottom:1px solid var(--line);padding:clamp(60px,8vw,110px) 
 .mrow small{display:block;color:var(--mute);font-size:13.5px;margin-top:2px}
 .mrow .c,.mrow .s{font-family:var(--mono);font-size:12px;color:var(--mute)}
 .mrow .p{font-family:var(--mono);font-size:14px;text-align:right}
+.mrow .hb,.drawer .hb{display:inline-block;font-family:var(--mono);font-style:normal;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;border:1px solid var(--line2);color:var(--ink);padding:2px 6px;margin-left:10px;vertical-align:3px;font-weight:500}
 .mempty{padding:44px 20px;text-align:center;color:var(--mute)}
 .mempty b{display:block;color:var(--ink);font-size:19px;font-weight:500;margin-bottom:6px}
 .panel{border:1px solid var(--line2);border-top:0;background:var(--bg2);display:none}
@@ -309,6 +329,8 @@ footer .fl a:first-child{margin-left:0}
   .mcpg{grid-template-columns:1fr}
   .mcpg > div:first-child{border-right:0;border-bottom:1px solid var(--line2)}
   .mrow{grid-template-columns:minmax(0,1fr) 100px}
+  .hgrid{grid-template-columns:1fr}
+  .htable{border-right:0;border-bottom:1px solid var(--line2)}
   .mrow .c,.mrow .s{display:none}
   .pgrid{grid-template-columns:1fr 1fr}
   .pgrid .field.w2,.pgrid .field.w4{grid-column:span 2}
@@ -359,7 +381,7 @@ footer .fl a:first-child{margin-left:0}
   <div class="wrap">
     <a class="brand" href="#" aria-label="DAVRO home"><svg fill="#ecebe6"><use href="#mk"/></svg>DAVRO</a>
     <nav class="nav" id="nav" aria-label="Sections">
-      <a href="#agents">Agents</a><a href="#audit">Audit</a><a href="#builder">Builder</a><a href="#market">Market</a><a href="#mcp">MCP</a><a href="#faq">FAQ</a>
+      <a href="#agents">Agents</a><a href="#audit">Audit</a><a href="#builder">Builder</a><a href="#market">Market</a><a href="#holders">Holders</a><a href="#mcp">MCP</a><a href="#faq">FAQ</a>
     </nav>
     <div class="acts">
       <div class="wallet">
@@ -476,9 +498,30 @@ footer .fl a:first-child{margin-left:0}
   </div>
 </section>
 
+<section class="sheet" id="holders">
+  <div class="wrap">
+    <div class="title reveal"><div class="no">Sheet<b>06</b></div><h2>Holder access</h2><p>Hold $DAVRO and the Workshop, the Inspection and the Market open up. Nothing is locked or staked: your wallet only proves what it holds.</p></div>
+    <div class="hgrid reveal">
+      <div class="htable">
+        <div class="hr hh"><span>Feature</span><span>Open</span><span>Holder</span></div>
+        <div class="hr"><span>Workshop</span><span>4 builds per minute, shared daily capacity</span><span>10 builds per minute, 40 a day of your own</span></div>
+        <div class="hr"><span>Inspection</span><span>8 audits per minute</span><span>30 audits per minute</span></div>
+        <div class="hr"><span>Market</span><span>Standard listing</span><span>Holder badge, listed first</span></div>
+      </div>
+      <div class="hcard">
+        <span class="k">Requirement</span>
+        <div class="hmin"><b id="hmin">1,000,000</b>$DAVRO in one wallet</div>
+        <p>Sign a free message with your wallet. DAVRO reads your balance on Solana mainnet and turns on holder limits in this browser for 24 hours. Balances are read again every 10 minutes.</p>
+        <button class="btn solid" id="hbtn" type="button">Verify holdings</button>
+        <div class="note" id="hnote"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
 <section class="sheet" id="how">
   <div class="wrap">
-    <div class="title reveal"><div class="no">Sheet<b>06</b></div><h2>How it works</h2><p>No new app to learn. The agents move into the tools you already use.</p></div>
+    <div class="title reveal"><div class="no">Sheet<b>07</b></div><h2>How it works</h2><p>No new app to learn. The agents move into the tools you already use.</p></div>
     <div class="floors reveal">
       <div class="floor" style="--bp:30% 20%"><span class="k">Floor 01</span><h3>Pick a specialist</h3><p>Twelve official agents, from UI/UX to Solana, plus everything the market sells.</p></div>
       <div class="floor" style="--bp:50% 40%;--img:url(/assets/concrete.jpg)"><span class="k">Floor 02</span><h3>Run one command</h3><p>The skill lands in <span class="mono">.claude/skills</span>, <span class="mono">.cursor/rules</span> and <span class="mono">AGENTS.md</span>. Run it again to update, add <span class="mono">remove</span> to uninstall.</p></div>
@@ -489,7 +532,7 @@ footer .fl a:first-child{margin-left:0}
 
 <section class="sheet" id="mcp">
   <div class="wrap">
-    <div class="title reveal"><div class="no">Sheet<b>07</b></div><h2>MCP reference</h2><p>One hosted server, no key. Streamable HTTP, works with every MCP client.</p></div>
+    <div class="title reveal"><div class="no">Sheet<b>08</b></div><h2>MCP reference</h2><p>One hosted server, no key. Streamable HTTP, works with every MCP client.</p></div>
     <div class="mcpg reveal">
       <div>
         <h3>Endpoint</h3>
@@ -519,7 +562,7 @@ footer .fl a:first-child{margin-left:0}
 
 <section class="sheet faq" id="faq">
   <div class="wrap">
-    <div class="title reveal"><div class="no">Sheet<b>08</b></div><h2>Questions</h2><p>What people ask before the first install.</p></div>
+    <div class="title reveal"><div class="no">Sheet<b>09</b></div><h2>Questions</h2><p>What people ask before the first install.</p></div>
     <div class="reveal">
       <details><summary><span>01</span>What exactly gets installed?<i></i></summary><p>Plain text files in the folder where you run the command: <code>.claude/skills/davro-&lt;id&gt;/SKILL.md</code> for Claude Code, <code>.cursor/rules/davro-&lt;id&gt;.mdc</code> for Cursor and a marked block in <code>AGENTS.md</code> for Codex, VS Code and other agents. If the Claude Code CLI is present, the DAVRO MCP server is registered too. Nothing runs in the background.</p></details>
       <details><summary><span>02</span>How do I update or remove an agent?<i></i></summary><p>Run the install command again to update. To remove: <code>curl -fsSL https://davro.xyz/i/&lt;id&gt; | sh -s remove</code>, or on Windows <code>$env:DAVRO_REMOVE=1; irm https://davro.xyz/i/&lt;id&gt;.ps1 | iex</code>. Only DAVRO files and the DAVRO block in AGENTS.md are touched.</p></details>
@@ -528,7 +571,8 @@ footer .fl a:first-child{margin-left:0}
       <details><summary><span>05</span>How do I sell a skill?<i></i></summary><p>Click "Sell a skill", write the instructions in Markdown, set a price and sign with your Solana wallet. The signature proves you own the listing. You can update it later with the same slug and wallet.</p></details>
       <details><summary><span>06</span>Which tools are supported?<i></i></summary><p>Claude Code, Cursor, Codex CLI and VS Code through skills and AGENTS.md, and any client that speaks MCP over HTTP through the hosted server.</p></details>
       <details><summary><span>07</span>Is the code public?<i></i></summary><p>Yes. The Worker, the site, the installers and all twelve agents are on <a href="https://github.com/DavroSol/davro" target="_blank" rel="noopener" style="color:var(--ink)">GitHub</a> under the MIT license, with the test suite and the CI that runs it.</p></details>
-      <details><summary><span>08</span>Will DAVRO ever DM me?<i></i></summary><p>No. DAVRO never sends DMs, never asks for a seed phrase or a private key, and never asks you to sign anything outside davro.xyz. Signing a listing or a key recovery is a free message signature, not a transaction.</p></details>
+      <details><summary><span>08</span>What does holding $DAVRO unlock?<i></i></summary><p>A wallet holding at least the amount shown in Holder access gets higher limits in the Workshop and the Inspection, and its market skills carry a Holder badge and are listed first. You verify by signing a free message, never a transaction. The token stays in your wallet.</p></details>
+      <details><summary><span>09</span>Will DAVRO ever DM me?<i></i></summary><p>No. DAVRO never sends DMs, never asks for a seed phrase or a private key, and never asks you to sign anything outside davro.xyz. Signing a listing or a key recovery is a free message signature, not a transaction.</p></details>
     </div>
   </div>
 </section>
@@ -549,11 +593,12 @@ const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [..
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const short = (a) => a ? a.slice(0, 4) + "..." + a.slice(-4) : "";
 const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
-let toastT;
+let toastT, HTOK = store.get("davro:holder") || "";
 function toast(m) { const t = $("#toast"); t.textContent = m; t.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("on"), 2400); }
 async function copy(txt) { try { await navigator.clipboard.writeText(txt); } catch { const ta = document.createElement("textarea"); ta.value = txt; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove(); } toast("Copied"); }
 async function api(path, body) {
-  const r = await fetch(path, body ? { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) } : {});
+  const h = HTOK ? { "x-davro-holder": HTOK } : {};
+  const r = await fetch(path, body ? { method: "POST", headers: { "content-type": "application/json", ...h }, body: JSON.stringify(body) } : { headers: h });
   let j = {}; try { j = await r.json(); } catch {}
   if (!r.ok && r.status !== 202) throw new Error(j.error || "request failed (" + r.status + ")");
   j._status = r.status; return j;
@@ -663,13 +708,45 @@ async function connect() {
 }
 $("#wbtn").onclick = async (e) => { e.stopPropagation(); if (wallet) { $("#wmenu").classList.toggle("open"); return; } try { await connect(); } catch {} };
 $("#wcopy").onclick = () => copy(wallet);
-$("#wout").onclick = async () => { try { await provider()?.disconnect(); } catch {} setWallet(null); toast("Disconnected"); };
+$("#wout").onclick = async () => { try { await provider()?.disconnect(); } catch {} setWallet(null); holderOff(); toast("Disconnected"); };
 document.addEventListener("click", (e) => { if (!e.target.closest(".wallet")) $("#wmenu").classList.remove("open"); });
 async function sign(message) {
   if (!wallet) await connect();
   const r = await provider().signMessage(new TextEncoder().encode(message), "utf8");
   return b58(r.signature || r);
 }
+
+/* holders */
+const fmt = (n) => Number(n).toLocaleString("en-US", { maximumFractionDigits: 2 });
+let HCFG = null;
+function holderOff() { HTOK = ""; store.set("davro:holder", ""); holderView(null); }
+function holderView(w) {
+  const b = $("#hbtn"), n = $("#hnote");
+  if (w) { b.textContent = "Holder access active"; b.disabled = true; n.className = "note ok"; n.textContent = `${short(w.wallet)} holds ${fmt(w.balance)} $DAVRO. Holder limits are on.`; return; }
+  b.textContent = "Verify holdings"; n.className = "note";
+  b.disabled = !HCFG?.live; n.textContent = HCFG && !HCFG.live ? "Verification starts with the token contract." : "";
+}
+async function holderInit() {
+  HCFG = await api("/api/holder/config");
+  $("#hmin").textContent = fmt(HCFG.min);
+  if (HTOK) { const s = await api("/api/holder/session").catch(() => ({})); if (s.holder) return holderView(s); HTOK = ""; store.set("davro:holder", ""); }
+  holderView(null);
+}
+$("#hbtn").onclick = async () => {
+  const b = $("#hbtn"), n = $("#hnote"); n.className = "note"; b.disabled = true;
+  try {
+    const pk = wallet || await connect(), ts = String(Date.now());
+    n.textContent = "Sign the message in your wallet...";
+    const { message } = await api(`/api/messages?type=holder&wallet=${pk}&ts=${ts}`);
+    const sig = await sign(message);
+    n.textContent = "Reading your balance on Solana...";
+    const r = await api("/api/holder/verify", { wallet: pk, sig, ts });
+    if (r.holder) { HTOK = r.token; store.set("davro:holder", r.token); holderView({ wallet: pk, balance: r.balance }); toast("Holder access on"); loadMarket().catch(() => {}); return; }
+    n.className = "note err"; n.textContent = `This wallet holds ${fmt(r.balance)} $DAVRO. Holder access needs ${fmt(r.min)}.`;
+  } catch (err) { n.className = "note err"; n.textContent = err.message === "no wallet" ? "Connect a Solana wallet" : err.message; }
+  b.disabled = !!HTOK || !HCFG?.live;
+};
+holderInit().catch(() => { $("#hnote").textContent = ""; });
 
 /* market */
 let CATS = [], LIST = [];
@@ -679,7 +756,7 @@ async function loadMarket() {
   const r = await api("/api/market?q=" + encodeURIComponent(q));
   if (!CATS.length) { CATS = r.categories; $("#mcat").innerHTML += CATS.map((c) => `<option>${esc(c)}</option>`).join(""); $("#pcat").innerHTML = CATS.map((c) => `<option>${esc(c)}</option>`).join(""); }
   LIST = r.listings.filter((l) => !cat || l.cat === cat);
-  $("#mlist").innerHTML = LIST.length ? LIST.map((l) => `<button class="mrow" data-slug="${esc(l.slug)}"><span><b>${esc(l.name)}</b><small>${esc(l.desc)}</small></span><span class="c">${esc(l.cat)}</span><span class="s">${l.installs} installs</span><span class="p">${l.price ? l.price + " SOL" : "Free"}</span></button>`).join("")
+  $("#mlist").innerHTML = LIST.length ? LIST.map((l) => `<button class="mrow" data-slug="${esc(l.slug)}"><span><b>${esc(l.name)}${l.holder ? '<i class="hb">Holder</i>' : ""}</b><small>${esc(l.desc)}</small></span><span class="c">${esc(l.cat)}</span><span class="s">${l.installs} installs</span><span class="p">${l.price ? l.price + " SOL" : "Free"}</span></button>`).join("")
     : `<div class="mempty"><b>${q || cat ? "No skill matches" : "No listings yet"}</b>${q || cat ? "Try other words or another category." : "Be the first to sell a skill to every DAVRO user."}</div>`;
 }
 let mqT; $("#mq").oninput = () => { clearTimeout(mqT); mqT = setTimeout(() => loadMarket().catch(() => {}), 250); };
@@ -715,7 +792,7 @@ async function openListing(slug) {
   const l = await api("/api/market/" + encodeURIComponent(slug));
   const key = store.get("davro:key:" + slug);
   const mine = wallet && wallet === l.seller;
-  d.innerHTML = `<h3>${esc(l.name)}</h3><div class="kv"><span>${esc(l.cat)}</span><span>${l.price ? l.price + " SOL" : "Free"}</span><span>${l.installs} installs</span><span>${l.sales} sales</span><span>by <a href="https://solscan.io/account/${esc(l.seller)}" target="_blank" rel="noopener">${short(l.seller)}</a></span><span>updated ${new Date(l.updated).toISOString().slice(0, 10)}</span></div>
+  d.innerHTML = `<h3>${esc(l.name)}${l.holder ? '<i class="hb">Holder</i>' : ""}</h3><div class="kv"><span>${esc(l.cat)}</span><span>${l.price ? l.price + " SOL" : "Free"}</span><span>${l.installs} installs</span><span>${l.sales} sales</span><span>by <a href="https://solscan.io/account/${esc(l.seller)}" target="_blank" rel="noopener">${short(l.seller)}</a></span><span>updated ${new Date(l.updated).toISOString().slice(0, 10)}</span></div>
   <p>${esc(l.desc)}</p><div class="dact" id="dact"></div><div id="dcmd"></div>${l.content || l.preview ? `<pre class="prev">${esc((l.content || l.preview).slice(0, 600))}</pre>` : ""}`;
   d.classList.add("open"); d.scrollIntoView({ behavior: "smooth", block: "nearest" });
   const act = $("#dact"), showCmd = (k) => { const c = cmds(slug, true, k); $("#dcmd").innerHTML = `<div class="codes"><div class="tabs"><button aria-selected="true" data-k="sh">macOS / Linux</button><button aria-selected="false" data-k="ps">Windows</button></div><pre><span class="t">${esc(c.sh)}</span><button class="sq" aria-label="Copy command"><svg><use href="#cp"/></svg></button></pre></div>`; const t = $("#dcmd .t"); $$("#dcmd .tabs button").forEach((x) => x.onclick = () => { $$("#dcmd .tabs button").forEach((y) => y.setAttribute("aria-selected", y === x)); t.textContent = x.dataset.k === "sh" ? c.sh : c.ps; }); $("#dcmd .sq").onclick = () => copy(t.textContent); };
